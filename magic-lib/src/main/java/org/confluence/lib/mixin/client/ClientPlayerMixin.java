@@ -5,14 +5,11 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.mixed.ILibEntity;
 import org.confluence.lib.mixed.SelfGetter;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
 public abstract class ClientPlayerMixin implements SelfGetter<Player> {
@@ -31,12 +28,4 @@ public abstract class ClientPlayerMixin implements SelfGetter<Player> {
         return maxUpStep;
     }
 
-    @Inject(method = "jumpFromGround", at = @At("TAIL"))
-    private void flipJump(CallbackInfo ci) {
-        Player self = confluence$self();
-        if (ILibEntity.of(self).confluence$isShouldRot()) {
-            Vec3 vec3 = self.getDeltaMovement();
-            self.setDeltaMovement(vec3.x, -vec3.y, vec3.z);
-        }
-    }
 }
