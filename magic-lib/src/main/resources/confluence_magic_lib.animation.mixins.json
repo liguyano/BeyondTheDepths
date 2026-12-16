@@ -3,7 +3,6 @@
     "minVersion": "0.8",
     "package": "org.confluence.lib.mixin.integration.animation",
     "compatibilityLevel": "JAVA_25",
-    "refmap": "confluence_magic_lib.refmap.json",
     "plugin": "org.confluence.lib.mixin.integration.animation.AnimationMixinPlugin",
     "mixins": [
     ],
