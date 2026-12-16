@@ -42,6 +42,7 @@
         "client.GuiMixin",
         "client.KeyMappingAccessor",
         "client.LevelRendererMixin",
+        "client.LivingEntityJumpMixin",
         "client.LightCoordsUtilMixin",
         "client.LivingEntityRendererMixin",
         "client.LocalPlayerAccessor",
