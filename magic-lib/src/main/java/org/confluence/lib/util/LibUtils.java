@@ -32,7 +32,9 @@ import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.fml.loading.LoadingModList;
-import net.neoforged.neoforge.common.EffectCure;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.effect.MobEffect;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.confluence.lib.ConfluenceMagicLib;
@@ -56,7 +58,7 @@ public final class LibUtils {
     public static final Direction[] DIRECTIONS = Direction.values();
     public static final int MAX_STACK_SIZE = 9999;
     public static final String NO_DROPS_TAG = "confluence:no_drops";
-    public static final EffectCure DENY_HEAL = EffectCure.get("confluence:deny_heal");
+    public static final TagKey<MobEffect> DENY_HEAL = TagKey.create(Registries.MOB_EFFECT, Identifier.fromNamespaceAndPath("confluence", "deny_heal"));
 
     @ApiStatus.Internal
     public static void forMixin$Inject() {}
