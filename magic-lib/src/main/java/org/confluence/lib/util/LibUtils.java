@@ -347,7 +347,7 @@ public final class LibUtils {
         return new BiomeManager((qx, qy, qz) -> {
             ChunkAccess access = LibUtils.getChunkIfLoaded(level, QuartPos.toSection(qx), QuartPos.toSection(qz));
             if (access == null) return level.registryAccess().holderOrThrow(Biomes.THE_VOID);
-            return access.getNoiseBiome(qx, qy, qz);
+            return access.getBiome(qx, qy, qz);
         }, BiomeManager.obfuscateSeed(level.getSeed()));
     }
 
