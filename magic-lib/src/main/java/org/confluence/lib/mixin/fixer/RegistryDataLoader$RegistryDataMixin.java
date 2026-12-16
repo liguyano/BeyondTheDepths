@@ -6,7 +6,7 @@ import net.minecraft.resources.RegistryDataLoader;
 import net.minecraft.resources.RegistryLoadTask;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Lifecycle;
+import com.mojang.serialization.Lifecycle;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.neoforge.registries.BaseMappedRegistry;
 import org.confluence.lib.api.event.NameFixRegisterEvent;
