@@ -238,7 +238,7 @@ public final class LibGameEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void livingDamage$Post(LivingDamageEvent.Post event) {
         if (event.getSource().getEntity() instanceof ServerPlayer player) {
-            AttackDamagePacketS2C.sendToClient(player, event.getNewDamage());
+            AttackDamagePacketS2C.sendToClient(player, event.getHealthDamage());
         }
     }
 
