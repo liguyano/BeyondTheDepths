@@ -1,20 +1,29 @@
 package org.confluence.lib.mixin;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.Decoder;
+import com.mojang.serialization.Encoder;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
+import com.mojang.datafixers.util.Pair;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.Tag;
 import net.minecraft.world.effect.MobEffectInstance;
 import org.confluence.lib.mixed.ILibMobEffectInstance;
 import org.confluence.lib.util.LibUtils;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(MobEffectInstance.class)
 public abstract class MobEffectInstanceMixin implements ILibMobEffectInstance {
+    @Shadow @Final @Mutable
+    private static Codec<MobEffectInstance> CODEC;
+
     @Unique
     private boolean confluence$enabled = true;
 
@@ -28,23 +37,48 @@ public abstract class MobEffectInstanceMixin implements ILibMobEffectInstance {
         return confluence$enabled;
     }
 
-    @ModifyReturnValue(method = "save", at = @At("RETURN"))
-    private Tag saveExtra(Tag original) {
-        if (original instanceof CompoundTag tag) {
-            tag.putBoolean("confluence:is_enabled", confluence$isEnabled());
-        }
-        return original;
+    /**
+     * Minecraft 26.4 replaced MobEffectInstance#save/load with CODEC.
+     * Wrap the codec so the Confluence enabled flag survives entity save/load.
+     */
+    @Inject(method = "<clinit>", at = @At("TAIL"))
+    private static void confluence$extendCodec(CallbackInfo ci) {
+        Codec<MobEffectInstance> original = CODEC;
+        Encoder<MobEffectInstance> encoder = new Encoder<>() {
+            @Override
+            public <T> DataResult<T> encode(MobEffectInstance input, DynamicOps<T> ops, T prefix) {
+                return original.encode(input, ops, prefix).flatMap(encoded ->
+                        ops.mergeToMap(
+                                encoded,
+                                ops.createString("confluence:is_enabled"),
+                                ops.createBoolean(ILibMobEffectInstance.of(input).confluence$isEnabled())
+                        )
+                );
+            }
+        };
+        Decoder<MobEffectInstance> decoder = new Decoder<>() {
+            @Override
+            public <T> DataResult<Pair<MobEffectInstance, T>> decode(DynamicOps<T> ops, T input) {
+                boolean enabled = ops.get(input, "confluence:is_enabled")
+                        .flatMap(ops::getBooleanValue)
+                        .result()
+                        .orElse(true);
+                return original.decode(ops, input).map(pair -> pair.mapFirst(effect -> {
+                    ILibMobEffectInstance.of(effect).confluence$setEnabled(enabled);
+                    return effect;
+                }));
+            }
+        };
+        CODEC = Codec.of(encoder, decoder);
     }
 
-    @Inject(method = "load", at = @At("RETURN"))
-    private static void loadExtra(CompoundTag nbt, CallbackInfoReturnable<MobEffectInstance> cir) {
-        if (nbt.contains("confluence:is_enabled")) {
-            ILibMobEffectInstance.of(cir.getReturnValue()).confluence$setEnabled(nbt.getBoolean("confluence:is_enabled").orElse(true));
-        }
+    @Inject(method = "<init>(Lnet/minecraft/world/effect/MobEffectInstance;)V", at = @At("TAIL"))
+    private void confluence$copyEnabled(MobEffectInstance copy, CallbackInfo ci) {
+        confluence$setEnabled(ILibMobEffectInstance.of(copy).confluence$isEnabled());
     }
 
-    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;shouldApplyEffectTickThisTick(II)Z"))
-    private boolean skip(boolean original) {
+    @ModifyExpressionValue(method = "tickServer", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/effect/MobEffect;shouldApplyEffectTickThisTick(II)Z"))
+    private boolean confluence$skipDisabledEffectTick(boolean original) {
         if (!confluence$enabled) {
             return false;
         }
@@ -52,7 +86,7 @@ public abstract class MobEffectInstanceMixin implements ILibMobEffectInstance {
     }
 
     @Inject(method = "update", at = @At("HEAD"))
-    private void merge(MobEffectInstance other, CallbackInfoReturnable<Boolean> cir) {
+    private void confluence$merge(MobEffectInstance other, CallbackInfo ci) {
         if (!ILibMobEffectInstance.of(other).confluence$isEnabled()) {
             confluence$setEnabled(false);
         } else if (!confluence$isEnabled() && !LibUtils.isSwitchableEffect(other)) {
