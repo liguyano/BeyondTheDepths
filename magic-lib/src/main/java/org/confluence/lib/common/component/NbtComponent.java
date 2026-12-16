@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.function.Consumer;
 
 public record NbtComponent(CompoundTag nbt) implements DataComponentType<NbtComponent> {
-    public static final Codec<NbtComponent> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.AS_CODEC).xmap(NbtComponent::new, NbtComponent::nbt);
+    public static final Codec<NbtComponent> CODEC = Codec.withAlternative(CompoundTag.CODEC, TagParser.FLATTENED_CODEC).xmap(NbtComponent::new, NbtComponent::nbt);
     public static final StreamCodec<ByteBuf, NbtComponent> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(NbtComponent::new, NbtComponent::nbt);
 
     @Override
