@@ -285,7 +285,7 @@ public final class DynamicLightDispatcher {
             return originalLight;
         }
         int light = originalLight;
-        if (!state.isSolidRender(level, blockPos)) {
+        if (!state.isSolidRender()) {
             double strength = getDynamicLightLevel(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
             if (strength > LightTexture.block(originalLight) * 17) { // 原版光照是 0~15 级，换算到同一尺度再比
                 light = withDynamicLight(originalLight, strength);
