@@ -5,8 +5,6 @@ import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.Reference2ObjectOpenHashMap;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,7 +13,6 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.NaturalSpawner;
-import net.minecraft.world.level.dimension.LevelStem;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.mixed.ILibChunkSpawnDataAccess;
 import org.jetbrains.annotations.Nullable;
@@ -33,7 +30,7 @@ public final class NaturalSpawnerUtils {
 
     public static NaturalSpawnerUtils.ChunkSpawnData getChunkSpawnData(ResourceKey<Level> dimension, ChunkPos pos) {
         Long2ObjectMap<ChunkSpawnData> map = CHUNK_DATA.get(dimension);
-        return map == null ? ChunkSpawnData.DEFAULT : map.getOrDefault(pos.toLong(), ChunkSpawnData.DEFAULT);
+        return map == null ? ChunkSpawnData.DEFAULT : map.getOrDefault(pos.pack(), ChunkSpawnData.DEFAULT);
     }
 
     public static @Nullable Long2ObjectMap<ChunkSpawnData> getDimensionChunkSpawnData(ResourceKey<Level> dimension) {
@@ -41,9 +38,7 @@ public final class NaturalSpawnerUtils {
     }
 
     public static void init(MinecraftServer server) {
-        Registry<LevelStem> registry = server.registries().compositeAccess().registryOrThrow(Registries.LEVEL_STEM);
-        for (ResourceKey<LevelStem> key : registry.registryKeySet()) {
-            ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, key.location());
+        for (ResourceKey<Level> dimension : server.levelKeys()) {
             CHUNK_DATA.put(dimension, new Long2ObjectOpenHashMap<>());
         }
         maxDataDistance = Arrays.stream(NaturalSpawner.SPAWNING_CATEGORIES)
@@ -60,7 +55,7 @@ public final class NaturalSpawnerUtils {
                         UNKNOWN_DIMENSIONS = new HashSet<>();
                     }
                     if (UNKNOWN_DIMENSIONS.add(dimension)) {
-                        ConfluenceMagicLib.LOGGER.warn("Why there's a new dimension '{}' here?", dimension.location());
+                        ConfluenceMagicLib.LOGGER.warn("Why there's a new dimension '{}' here?", dimension.identifier());
                     }
                     continue;
                 }
@@ -73,7 +68,7 @@ public final class NaturalSpawnerUtils {
                 for (int i = pos.x() - maxDataDistance; i <= pos.x() + maxDataDistance; i++) {
                     for (int j = pos.z() - maxDataDistance; j <= pos.z() + maxDataDistance; j++) {
                         double factor = Math.clamp(1 - lambda * (Math.abs(i - pos.x()) + Math.abs(j - pos.z())), 0, 1); // 随曼哈顿距离衰减的量
-                        long p = ChunkPos.asLong(i, j);
+                        long p = ChunkPos.pack(i, j);
                         ChunkSpawnData data = map.get(p);
                         if (data == null) {
                             map.put(p, spawnData);
