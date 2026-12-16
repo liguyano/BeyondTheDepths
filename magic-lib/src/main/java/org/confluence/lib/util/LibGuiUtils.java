@@ -42,8 +42,8 @@ public final class LibGuiUtils {
      * @param height      绘制高度
      */
     public static void blitSprite(GuiGraphicsExtractor guiGraphics, Identifier sprite, float x, float y, float blitOffset, float width, float height) {
-        TextureAtlasSprite textureAtlasSprite = guiGraphics.sprites.getSprite(sprite);
-        GuiSpriteScaling guiSpriteScaling = guiGraphics.sprites.getSpriteScaling(textureAtlasSprite);
+        TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(new net.minecraft.client.resources.model.sprite.SpriteId(net.minecraft.data.AtlasIds.GUI, sprite));
+        GuiSpriteScaling guiSpriteScaling = textureAtlasSprite.contents().getAdditionalMetadata(net.minecraft.client.resources.metadata.gui.GuiMetadataSection.TYPE).orElse(net.minecraft.client.resources.metadata.gui.GuiMetadataSection.DEFAULT).scaling();
 
         switch (guiSpriteScaling) {
             case GuiSpriteScaling.Stretch stretch ->
@@ -472,8 +472,8 @@ public final class LibGuiUtils {
             float uWidth,
             float vHeight
     ) {
-        TextureAtlasSprite textureAtlasSprite = guiGraphics.sprites.getSprite(sprite);
-        GuiSpriteScaling guiSpriteScaling = guiGraphics.sprites.getSpriteScaling(textureAtlasSprite);
+        TextureAtlasSprite textureAtlasSprite = guiGraphics.getSprite(new net.minecraft.client.resources.model.sprite.SpriteId(net.minecraft.data.AtlasIds.GUI, sprite));
+        GuiSpriteScaling guiSpriteScaling = textureAtlasSprite.contents().getAdditionalMetadata(net.minecraft.client.resources.metadata.gui.GuiMetadataSection.TYPE).orElse(net.minecraft.client.resources.metadata.gui.GuiMetadataSection.DEFAULT).scaling();
 
         if (guiSpriteScaling instanceof GuiSpriteScaling.Stretch) {
             blitSprite(
