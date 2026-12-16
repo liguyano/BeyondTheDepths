@@ -17,6 +17,11 @@ public record ToolMode(int mode) implements DataComponentType<ToolMode> {
     );
 
     @Override
+    public boolean ignoreSwapAnimation() {
+        return false;
+    }
+
+    @Override
     public Codec<ToolMode> codec() {
         return CODEC;
     }
