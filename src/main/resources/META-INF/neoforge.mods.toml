@@ -1,0 +1,18 @@
+license="All Rights Reserved"
+[[mods]]
+modId="beyondthedepths"
+version="0.1.0"
+displayName="Beyond the Depths"
+description="A Terraria-inspired adventure mod."
+[[dependencies.beyondthedepths]]
+modId="neoforge"
+type="required"
+versionRange="[26.3.0.119,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.beyondthedepths]]
+modId="minecraft"
+type="required"
+versionRange="[26.3]"
+ordering="NONE"
+side="BOTH"
