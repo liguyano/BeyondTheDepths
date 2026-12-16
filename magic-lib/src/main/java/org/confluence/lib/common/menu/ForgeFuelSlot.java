@@ -10,7 +10,7 @@ public class ForgeFuelSlot extends Slot {
     private final RecipeType<?> recipeType;
 
     public ForgeFuelSlot(RecipeType<?> recipeType, Container furnaceContainer, int slot, int xPosition, int yPosition) {
-        super(furnaceContainer, slot, xPosition, yPosition);
+        super(furnaceContainer, slot, xPosition, yPosition, Slot.Section.FUEL);
         this.recipeType = recipeType;
     }
 
