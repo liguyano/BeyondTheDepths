@@ -78,7 +78,7 @@ public final class LibGameEvents {
 
     @SubscribeEvent
     public static void livingDrops(LivingDropsEvent event) {
-        if (event.getEntity().getTags().contains(LibUtils.NO_DROPS_TAG)) {
+        if (event.getEntity().entityTags().contains(LibUtils.NO_DROPS_TAG)) {
             event.setCanceled(true);
         }
     }
@@ -331,7 +331,7 @@ public final class LibGameEvents {
     public static void livingIncomingDamage(LivingIncomingDamageEvent event) {
         if (event.getSource().is(LibTags.DamageTypes.SOUL_OVERDRAFT)) {
             event.addReductionModifier(DamageContainer.Reduction.ABSORPTION, (container, reduction) -> 0.0F);
-            event.setInvulnerabilityTicks(event.getEntity().invulnerableTime);
+            event.setInvulnerabilityTicks(event.getEntity().getInvulnerableTime());
             return;
         }
 
