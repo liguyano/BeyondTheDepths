@@ -32,7 +32,7 @@ public class ColoredItem extends CustomRarityItem {
         if (nbtComponent == null) {
             return 0xFF66CCFF;
         }
-        return nbtComponent.nbt().getInt("color");
+        return nbtComponent.nbt().getInt("color").orElse(0);
     }
 
     public static void merge(ItemStack carried, ItemStack onSlot) {
