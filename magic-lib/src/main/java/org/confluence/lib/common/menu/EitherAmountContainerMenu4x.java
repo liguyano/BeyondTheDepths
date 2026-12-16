@@ -177,7 +177,7 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
     protected void syncMultiRecipe(ServerPlayer player, ItemStack result, List<Identifier> recipes) {
         player.connection.send(new ClientboundBundlePacket(List.of(
                 new ClientboundContainerSetSlotPacket(containerId, incrementStateId(), 0, result),
-                new MultiRecipeSyncPacketS2C(recipes).toVanillaClientbound()
+                new MultiRecipeSyncPacketS2C(recipes.stream().map(id -> player.level().getServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.RECIPE, id))).flatMap(java.util.Optional::stream).toList()).toVanillaClientbound()
         )));
     }
 
