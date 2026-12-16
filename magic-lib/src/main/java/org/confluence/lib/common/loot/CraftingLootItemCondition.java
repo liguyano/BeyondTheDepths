@@ -45,6 +45,11 @@ public record CraftingLootItemCondition(ICondition condition) implements LootIte
     }
 
     @Override
+    public void validate(net.minecraft.world.level.storage.loot.ValidationContext context) {
+        // This condition consumes no loot-context parameters.
+    }
+
+    @Override
     public boolean test(LootContext lootContext) {
         return condition.test(lootContext.getLevel().getServer().getServerResources().managers().getConditionContext());
     }
