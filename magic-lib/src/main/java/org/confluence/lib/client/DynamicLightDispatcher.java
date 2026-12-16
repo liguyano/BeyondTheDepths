@@ -409,7 +409,7 @@ public final class DynamicLightDispatcher {
     private void flushDirtySections(LevelRenderer levelRenderer) {
         for (LongIterator it = dirtySections.iterator(); it.hasNext(); ) {
             long section = it.nextLong();
-            levelRenderer.setSectionDirty(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
+            net.minecraft.client.Minecraft.getInstance().levelExtractor.setSectionDirty(SectionPos.x(section), SectionPos.y(section), SectionPos.z(section));
         }
         dirtySections.clear();
     }
