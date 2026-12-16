@@ -7,6 +7,11 @@ public class DummyVertexConsumer implements VertexConsumer {
     public static final VertexConsumer INSTANCE = new DummyVertexConsumer();
 
     @Override
+    public VertexConsumer setColor(int argb) {
+        return this;
+    }
+
+    @Override
     public VertexConsumer setUv3(float u, float v) {
         return this;
     }
