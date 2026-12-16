@@ -50,7 +50,7 @@ public final class LibAttributes {
 
     @ApiStatus.Internal
     public static void registerAttribute(Holder<Attribute> attribute, BiConsumer<EntityType<? extends LivingEntity>, Holder<Attribute>> consumer) {
-        if (!hasCustomAttribute(attribute)) consumer.accept(EntityType.PLAYER, attribute);
+        if (!hasCustomAttribute(attribute)) consumer.accept(net.minecraft.world.entity.EntityTypes.PLAYER, attribute);
     }
 
     @ApiStatus.Internal
@@ -78,7 +78,7 @@ public final class LibAttributes {
                 ConfluenceMagicLib.LOGGER.warn("Unsupported attribute: {}", split[0].strip());
                 continue;
             }
-            Optional<Holder.Reference<Attribute>> optional = BuiltInRegistries.ATTRIBUTE.getHolder(Identifier.parse(split[1].strip()));
+            Optional<Holder.Reference<Attribute>> optional = BuiltInRegistries.ATTRIBUTE.get(Identifier.parse(split[1].strip()));
             if (optional.isEmpty()) {
                 ConfluenceMagicLib.LOGGER.warn("Unknown attribute: {}", split[1].strip());
             } else {
