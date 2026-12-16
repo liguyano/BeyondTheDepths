@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
+import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -154,8 +154,8 @@ public final class ConfluenceMagicLib {
     });
     // endregion
 
-    private static final DeferredRegister<LootItemConditionType> LOOT_ITEM_CONDITION_TYPES = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, LIB_ID);
-    public static final DeferredHolder<LootItemConditionType, LootItemConditionType> CRAFTING_LOOT_ITEM_CONDITION = LOOT_ITEM_CONDITION_TYPES.register("crafting", () -> new LootItemConditionType(CraftingLootItemCondition.CODEC));
+    private static final DeferredRegister<MapCodec<? extends LootItemCondition>> LOOT_ITEM_CONDITION_TYPES = DeferredRegister.create(Registries.LOOT_CONDITION_TYPE, LIB_ID);
+    public static final DeferredHolder<MapCodec<? extends LootItemCondition>, MapCodec<CraftingLootItemCondition>> CRAFTING_LOOT_ITEM_CONDITION = LOOT_ITEM_CONDITION_TYPES.register("crafting", () -> CraftingLootItemCondition.CODEC);
 
     public ConfluenceMagicLib(IEventBus eventBus, ModContainer container) {
         LibStartupConfig.register(container);
