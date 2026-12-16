@@ -24,7 +24,7 @@ public abstract class EitherAmountRecipe4x<I extends MenuRecipeInput> extends Ab
     public final Either<ShapedRecipePattern, NonNullList<Ingredient>> either;
 
     public EitherAmountRecipe4x(ItemStack result, ShapedRecipePattern pattern) {
-        super(result, pattern.ingredients());
+        super(result, legacyIngredients(pattern));
         this.either = Either.left(pattern);
         ILibShapedRecipePattern.setNonSymmetricalMatching(pattern);
     }
@@ -35,7 +35,7 @@ public abstract class EitherAmountRecipe4x<I extends MenuRecipeInput> extends Ab
     }
 
     public EitherAmountRecipe4x(ItemStack result, Either<ShapedRecipePattern, NonNullList<Ingredient>> either) {
-        super(result, either.map(ShapedRecipePattern::ingredients, Function.identity()));
+        super(result, either.map(EitherAmountRecipe4x::legacyIngredients, Function.identity()));
         this.either = either;
         either.ifLeft(ILibShapedRecipePattern::setNonSymmetricalMatching);
     }
@@ -61,11 +61,15 @@ public abstract class EitherAmountRecipe4x<I extends MenuRecipeInput> extends Ab
         return assemble(input, registries);
     }
 
-    @Override
+    private static NonNullList<Ingredient> legacyIngredients(ShapedRecipePattern pattern) {
+        return NonNullList.copyOf(pattern.ingredients().stream()
+                .map(ingredient -> ingredient.orElse(AmountIngredient.EMPTY)).toList());
+    }
+
     public boolean isIncomplete() {
         return either.map(
-                shaped -> shaped.ingredients().isEmpty() || shaped.ingredients().stream().filter(ingredient -> !ingredient.isEmpty()).anyMatch(Ingredient::hasNoItems),
-                shapeless -> shapeless.isEmpty() || shapeless.stream().anyMatch(Ingredient::hasNoItems)
+                shaped -> shaped.ingredients().isEmpty() || shaped.ingredients().stream().flatMap(java.util.Optional::stream).anyMatch(Ingredient::isEmpty),
+                shapeless -> shapeless.isEmpty() || shapeless.stream().anyMatch(Ingredient::isEmpty)
         );
     }
 
