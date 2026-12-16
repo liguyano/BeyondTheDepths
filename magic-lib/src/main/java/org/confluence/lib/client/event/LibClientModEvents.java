@@ -14,6 +14,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.particle.ParticleResources;
 import org.confluence.lib.ConfluenceMagicLib;
+import org.confluence.lib.LibStartupConfig;
 import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
 import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
 import org.confluence.lib.client.LibKeyBindings;
