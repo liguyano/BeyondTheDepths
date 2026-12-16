@@ -7,7 +7,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class TransparentLeavesBlock extends LeavesBlock {
     public TransparentLeavesBlock(Properties properties) {
-        super(properties);
+        super(java.util.Optional.empty(), properties);
     }
 
     @Override
@@ -16,12 +16,12 @@ public class TransparentLeavesBlock extends LeavesBlock {
     }
 
     @Override
-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+    protected boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
 
     @Override
-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+    protected int getLightDampening(BlockState state) {
         return 0;
     }
 }
