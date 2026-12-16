@@ -7,7 +7,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModLoader;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
-import net.neoforged.neoforge.client.event.RegisterClientReloadListenersEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -47,13 +47,13 @@ public final class LibClientModEvents {
     }
 
     @SubscribeEvent
-    public static void registerClientReloadListeners(RegisterClientReloadListenersEvent event) {
+    public static void registerClientReloadListeners(AddClientReloadListenersEvent event) {
         if (ConfluenceMagicLib.GECKOLIB_LOADED) {
-            event.registerReloadListener((pb, rm, pp, rp, be, ge) -> CompletableFuture.runAsync(() -> {
+            event.addListener(ConfluenceMagicLib.asResource("animation_reload"), (state, prepareExecutor, barrier, reloadExecutor) -> barrier.wait(net.minecraft.util.Unit.INSTANCE).thenRunAsync(() -> {
                 for (Runnable callback : PlayerGeoAnimatable.reloadCallbacks) {
                     callback.run();
                 }
-            }, ge).thenCompose(pb::wait));
+            }, reloadExecutor));
         }
     }
 
