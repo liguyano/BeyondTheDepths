@@ -132,6 +132,9 @@ repositories {
 
 dependencies {
 
+    // Generate production refmap entries for Minecraft 26.4 Mixin targets.
+    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
+
     // JEI API for the optional recipe subtype plugin (Minecraft 26.4 / NeoForge).
     compileOnly "curse.maven:jei-238222:10326707"
 
