@@ -132,6 +132,9 @@ repositories {
 
 dependencies {
 
+    // JEI API for the optional recipe subtype plugin (Minecraft 26.4 / NeoForge).
+    compileOnly "curse.maven:jei-238222:10326707"
+
     compileOnly files("libs/geckolib-neoforge-26.4-5.6-alpha-1.jar")
     compileOnly fileTree(dir: "libs", include: ["*26.4*.jar"])
 }
