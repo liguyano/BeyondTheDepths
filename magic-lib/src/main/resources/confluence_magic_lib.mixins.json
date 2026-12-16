@@ -48,8 +48,6 @@
         "client.LocalPlayerMixin",
         "client.MissingTextureAtlasSpriteMixin",
         "client.MouseHandlerMixin",
-        "client.ProgramMixin",
-        "client.ShaderInstanceMixin"
     ],
     "injectors": {
         "defaultRequire": 1
