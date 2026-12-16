@@ -158,7 +158,7 @@ public final class DynamicBiomeUtils {
             for (int z = minZ >> 4; z <= maxZ >> 4; z++) {
                 if (level.getChunkSource().getChunkNow(x, z) == null) continue;
                 for (int y = minY >> 4; y <= maxY >> 4; y++)
-                    if (y >= level.getMinSection() && y < level.getMaxSection())
+                    if (y >= level.getMinSectionY() && y < (level.getMaxSectionY() + 1))
                         pending.add(SectionPos.asLong(x, y, z));
             }
     }
@@ -194,7 +194,7 @@ public final class DynamicBiomeUtils {
                 if (neighbor == null) continue;
                 for (int dy = -1; dy <= 1; dy++) {
                     int sy = sectionY + dy;
-                    if (sy < level.getMinSection() || sy >= level.getMaxSection()) continue;
+                    if (sy < level.getMinSectionY() || sy >= (level.getMaxSectionY() + 1)) continue;
                     LevelChunkSection section = neighbor.getSection(level.getSectionIndexFromSectionY(sy));
                     BlockCounts counts = ILevelChunkSection.of(section).confluence$getBlockCounts();
                     int slot = ((dy + 1) * 3 + dz + 1) * 3 + dx + 1;
@@ -226,7 +226,7 @@ public final class DynamicBiomeUtils {
                                 BlockCounts counts = neighbors[(((cy >> 2) + 1) * 3 + (cz >> 2) + 1) * 3 + (cx >> 2) + 1];
                                 if (counts == null) {
                                     int neighborY = sectionY + (cy >> 2);
-                                    if (neighborY >= level.getMinSection() && neighborY < level.getMaxSection())
+                                    if (neighborY >= level.getMinSectionY() && neighborY < (level.getMaxSectionY() + 1))
                                         complete = false;
                                     continue;
                                 }
@@ -264,7 +264,7 @@ public final class DynamicBiomeUtils {
             long position = pending.removeFirstLong();
             LevelChunk chunk = level.getChunkSource().getChunkNow(SectionPos.x(position), SectionPos.z(position));
             if (chunk != null && updateSection(level, chunk, SectionPos.y(position), lookup)) {
-                chunk.setUnsaved(true);
+                chunk.markUnsaved();
                 changedChunks.add(chunk);
             }
             if (System.nanoTime() - started >= TIME_BUDGET_NS) break;
@@ -278,7 +278,7 @@ public final class DynamicBiomeUtils {
                 if (player.level() != level) continue;
                 List<LevelChunk> updates = new ArrayList<>();
                 for (ChunkAccess chunk : changedChunks) {
-                    if (entry.getValue().contains(chunk.getPos().toLong()))
+                    if (entry.getValue().contains(chunk.getPos().pack()))
                         updates.add((LevelChunk) chunk);
                 }
                 if (!updates.isEmpty())
@@ -289,7 +289,7 @@ public final class DynamicBiomeUtils {
 
     /// 未 Watch 的区块无需补发：之后的完整区块包自带最新群系。
     public static void watch(ServerLevel level, ServerPlayer player, ChunkPos pos) {
-        WATCHED.computeIfAbsent(level, key -> new IdentityHashMap<>()).computeIfAbsent(player, key -> new LongOpenHashSet()).add(pos.toLong());
+        WATCHED.computeIfAbsent(level, key -> new IdentityHashMap<>()).computeIfAbsent(player, key -> new LongOpenHashSet()).add(pos.pack());
     }
 
     public static void unwatch(ServerLevel level, ServerPlayer player, ChunkPos pos) {
@@ -297,7 +297,7 @@ public final class DynamicBiomeUtils {
         if (watchers == null) return;
         var chunks = watchers.get(player);
         if (chunks == null) return;
-        chunks.remove(pos.toLong());
+        chunks.remove(pos.pack());
         if (chunks.isEmpty()) watchers.remove(player);
         if (watchers.isEmpty()) WATCHED.remove(level);
     }
