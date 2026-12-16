@@ -131,15 +131,9 @@ repositories {
 }
 
 dependencies {
-    // JEI compatibility deferred until a 26.4 API is available.
-    // JEI compatibility deferred until a 26.4 API is available.
 
-    compileOnly files(rootProject.file("libs/geckolib-neoforge-26.4-5.6-alpha-1.jar"))
-    compileOnly fileTree(dir: rootProject.file("libs"), include: ["ParticleStorm*26.4*.jar", "particlestorm*26.4*.jar"])
-    if (false) {
-        runtimeOnly("software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}")
-        runtimeOnly("org.mesdag:ParticleStorm-neoforge-${minecraft_version}:${particlestorm_version}")
-    }
+    compileOnly files("libs/geckolib-neoforge-26.4-5.6-alpha-1.jar")
+    compileOnly fileTree(dir: "libs", include: ["*26.4*.jar"])
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
