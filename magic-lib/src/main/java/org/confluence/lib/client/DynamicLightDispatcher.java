@@ -9,7 +9,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
@@ -287,7 +287,7 @@ public final class DynamicLightDispatcher {
         int light = originalLight;
         if (!state.isSolidRender()) {
             double strength = getDynamicLightLevel(blockPos.getX() + 0.5, blockPos.getY() + 0.5, blockPos.getZ() + 0.5);
-            if (strength > LightTexture.block(originalLight) * 17) { // 原版光照是 0~15 级，换算到同一尺度再比
+            if (strength > LightCoordsUtil.block(originalLight) * 17) { // 原版光照是 0~15 级，换算到同一尺度再比
                 light = withDynamicLight(originalLight, strength);
             }
         }
@@ -297,7 +297,7 @@ public final class DynamicLightDispatcher {
     private int sampleDynamicLight(Vec3 eyePos, int originalLight) {
         int light = originalLight;
         double strength = getDynamicLightLevel(eyePos.x, eyePos.y, eyePos.z);
-        if (strength > LightTexture.block(originalLight) * 17) {
+        if (strength > LightCoordsUtil.block(originalLight) * 17) {
             light = withDynamicLight(originalLight, strength);
         }
         return light;
