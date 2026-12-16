@@ -16,6 +16,11 @@ public record NbtComponent(CompoundTag nbt) implements DataComponentType<NbtComp
     public static final StreamCodec<ByteBuf, NbtComponent> STREAM_CODEC = ByteBufCodecs.COMPOUND_TAG.map(NbtComponent::new, NbtComponent::nbt);
 
     @Override
+    public boolean ignoreSwapAnimation() {
+        return false;
+    }
+
+    @Override
     public @Nullable Codec<NbtComponent> codec() {
         return CODEC;
     }
