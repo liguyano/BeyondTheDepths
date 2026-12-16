@@ -46,6 +46,6 @@ public record GravitationPacketC2S(boolean enable) implements IPacketC2S {
     }
 
     public static void sendToServer(boolean enable) {
-        PacketDistributor.sendToServer(new GravitationPacketC2S(enable));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new GravitationPacketC2S(enable));
     }
 }
