@@ -16,7 +16,7 @@ public class ForgeFuelSlot extends Slot {
 
     @Override
     public boolean mayPlace(ItemStack stack) {
-        return stack.getBurnTime(recipeType) > 0 || isBucket(stack);
+        return stack.has(net.minecraft.core.component.DataComponents.COOKING_FUEL) || isBucket(stack);
     }
 
     @Override
