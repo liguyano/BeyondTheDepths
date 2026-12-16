@@ -42,6 +42,6 @@ public record SwitchEffectEnabledPackedC2S(Holder<MobEffect> effect, boolean ena
     }
 
     public static void sendToServer(Holder<MobEffect> effect, boolean enabled) {
-        PacketDistributor.sendToServer(new SwitchEffectEnabledPackedC2S(effect, enabled));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new SwitchEffectEnabledPackedC2S(effect, enabled));
     }
 }
