@@ -13,7 +13,7 @@ public class AmountResultSlot<R extends AbstractAmountRecipe<?>> extends Slot {
     protected @Nullable R recipe;
 
     public AmountResultSlot(MenuRecipeInput input, Container result, int slot, int x, int y) {
-        super(result, slot, x, y);
+        super(result, slot, x, y, Slot.Section.RESULT);
         this.input = input;
     }
 
