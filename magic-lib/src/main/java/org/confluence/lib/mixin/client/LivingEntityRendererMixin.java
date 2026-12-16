@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 ///
 @Mixin(LivingEntityRenderer.class)
 public abstract class LivingEntityRendererMixin {
-    @ModifyReturnValue(method = "isEntityUpsideDown", at = @At(value = "RETURN", ordinal = 1))
+    @ModifyReturnValue(method = "isEntityUpsideDown", at = @At(value = "RETURN", ordinal = 1), remap = false)
     private static boolean upsideDown(boolean original, @Local(argsOnly = true) LivingEntity living) {
         if (!original && ILibEntity.of(living).confluence$isShouldRot()) {
             return true;
