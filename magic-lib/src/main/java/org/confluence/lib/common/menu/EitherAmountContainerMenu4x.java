@@ -169,7 +169,7 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
                 }
                 result.setItem(0, stack);
                 setRemoteSlot(0, stack);
-                syncMultiRecipe(serverPlayer, stack, recipes.stream().map(RecipeHolder::id).toList());
+                syncMultiRecipe(serverPlayer, stack, recipes.stream().map(recipe -> recipe.id().identifier()).toList());
             }
         });
     }
@@ -189,7 +189,7 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
             ItemStack slotItem = slot.getItem();
             itemStack = slotItem.copy();
             if (pIndex == 0) { // resultSlot
-                access.execute((level, blockPos) -> slotItem.getItem().onCraftedBy(slotItem, level, pPlayer));
+                access.execute((level, blockPos) -> slotItem.getItem().onCraftedBy(slotItem, pPlayer));
                 if (!moveItemStackTo(slotItem, INV_SLOT_START, USE_ROW_SLOT_END, true)) { // playerInventory(ALL)
                     return ItemStack.EMPTY;
                 }
