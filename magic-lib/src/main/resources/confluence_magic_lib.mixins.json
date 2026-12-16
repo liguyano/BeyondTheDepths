@@ -24,7 +24,8 @@
         "chunk.PalettedContainerMixin",
         "fixer.ChestBlockEntityAccessor",
         "naturalspawner.MobCategoryMixin",
-        "naturalspawner.NaturalSpawnerMixin"
+        "naturalspawner.NaturalSpawnerMixin",
+        "fixer.RegistryDataLoader$RegistryDataMixin"
     ],
     "client": [
         "client.AbstractContainerScreenMixin",
