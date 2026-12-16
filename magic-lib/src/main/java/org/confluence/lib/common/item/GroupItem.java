@@ -33,8 +33,8 @@ public class GroupItem extends Item {
     private static final Set<ResourceKey<CreativeModeTab>> INVALID_CREATIVE_MODE_TABS = new ReferenceOpenHashSet<>();
 
     @ApiStatus.Internal
-    public GroupItem() {
-        super(new Properties().stacksTo(1));
+    public GroupItem(Properties properties) {
+        super(properties.stacksTo(1));
         if (instance != null) {
             throw new UnsupportedOperationException("Group Item must be singleton instance");
         }
