@@ -15,7 +15,7 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.client.renderer.block.BlockAndTintGetter;
+import net.minecraft.world.level.BlockAndLightGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.confluence.lib.client.light.DynamicLightEffects;
@@ -179,7 +179,7 @@ public final class DynamicLightDispatcher {
     }
 
     /// 保留原有静态采样入口。
-    public static int getDynamicLight(BlockAndTintGetter level, BlockState state, BlockPos blockPos, int originalLight) {
+    public static int getDynamicLight(BlockAndLightGetter level, BlockState state, BlockPos blockPos, int originalLight) {
         return INSTANCE.sampleDynamicLight(level, state, blockPos, originalLight);
     }
 
@@ -280,7 +280,7 @@ public final class DynamicLightDispatcher {
         flushDirtySections(levelRenderer);
     }
 
-    private int sampleDynamicLight(BlockAndTintGetter level, BlockState state, BlockPos blockPos, int originalLight) {
+    private int sampleDynamicLight(BlockAndLightGetter level, BlockState state, BlockPos blockPos, int originalLight) {
         if (snapshot.isEmpty()) {
             return originalLight;
         }
