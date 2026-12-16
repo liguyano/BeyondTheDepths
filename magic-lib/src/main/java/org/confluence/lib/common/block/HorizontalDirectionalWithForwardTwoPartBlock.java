@@ -1,0 +1,55 @@
+package org.confluence.lib.common.block;
+
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.PushReaction;
+import org.jetbrains.annotations.Nullable;
+
+public class HorizontalDirectionalWithForwardTwoPartBlock extends HorizontalDirectionalBlock {
+    public static final EnumProperty<StateProperties.ForwardTwoPart> PART = StateProperties.FORWARD_TWO_PART;
+
+    public HorizontalDirectionalWithForwardTwoPartBlock(Properties properties) {
+        super(properties.pushReaction(PushReaction.IMMOVEABLE));
+        registerDefaultState(stateDefinition.any().setValue(PART, StateProperties.ForwardTwoPart.BASE).setValue(FACING, Direction.NORTH));
+    }
+
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(StateProperties.FORWARD_TWO_PART, FACING);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        if (!level.isClientSide()) {
+            BlockPos relativePos = pos.relative(state.getValue(FACING).getOpposite());
+            level.setBlockAndUpdate(relativePos, state.setValue(StateProperties.FORWARD_TWO_PART, StateProperties.ForwardTwoPart.FORWARD));
+        }
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext pContext) {
+        Level level = pContext.getLevel();
+        BlockState blockState = defaultBlockState().setValue(FACING, pContext.getHorizontalDirection().getOpposite());
+        BlockPos relativePos = pContext.getClickedPos().relative(StateProperties.ForwardTwoPart.getConnectedDirection(blockState));
+        return level.getBlockState(relativePos).canBeReplaced(pContext) && level.getWorldBorder().isWithinBounds(relativePos) ? blockState : null;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moveByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, moveByPiston);
+        if (level.getBlockState(pos).is(this)) return;
+        if (level.getBlockState(pos.relative(StateProperties.ForwardTwoPart.getConnectedDirection(state))).is(this)) level.destroyBlock(pos.relative(StateProperties.ForwardTwoPart.getConnectedDirection(state)), false);
+    }
+
+}

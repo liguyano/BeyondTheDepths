@@ -1,0 +1,44 @@
+package org.confluence.lib.api.animation.first_person;
+
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import com.geckolib.cache.model.GeoBone;
+import org.confluence.lib.api.animation.third_person.PlayerBoneTransforms;
+
+public final class CameraAnimation {
+    private static final float EPSILON = 0.0001F;
+
+    private static float pitch;
+    private static float yaw;
+    private static float roll;
+
+    private CameraAnimation() {}
+
+    /// 捕获camera骨骼
+    public static void capture(GeoBone cameraBone) {
+        if (cameraBone == null) {
+            clear();
+            return;
+        }
+        pitch = (float) Math.toDegrees(PlayerBoneTransforms.snapshot(cameraBone).getRotX());
+        yaw = (float) Math.toDegrees(PlayerBoneTransforms.snapshot(cameraBone).getRotY());
+        roll = (float) Math.toDegrees(PlayerBoneTransforms.snapshot(cameraBone).getRotZ());
+    }
+
+    public static void clear() {
+        pitch = 0.0F;
+        yaw = 0.0F;
+        roll = 0.0F;
+    }
+
+    public static void apply(ViewportEvent.ComputeCameraAngles event) {
+        if (Math.abs(pitch) < EPSILON && Math.abs(yaw) < EPSILON && Math.abs(roll) < EPSILON) {
+            return;
+        }
+        if (event.getCamera().isDetached()) {
+            return;
+        }
+        event.setPitch(event.getPitch() + pitch);
+        event.setYaw(event.getYaw() + yaw);
+        event.setRoll(event.getRoll() + roll);
+    }
+}
