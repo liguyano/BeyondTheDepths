@@ -10,7 +10,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -19,7 +19,7 @@ public abstract class VisualEffects {
             final Vec3 vec3,
             final RandomSource randomSource,
             final PoseStack poseStack,
-            final MultiBufferSource bufferSource,
+            final SubmitNodeCollector bufferSource,
             final int packedLight);
 
     /**
