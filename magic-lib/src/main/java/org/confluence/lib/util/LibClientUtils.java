@@ -119,13 +119,12 @@ public final class LibClientUtils {
     public static NativeImage copyWithNegative(NativeImage original) {
         NativeImage image = new NativeImage(original.format(), original.getWidth(), original.getHeight(), false);
         image.copyFrom(original);
-        image.applyToAllPixels(color -> {
-            int a = color >>> 24;
-            int b = color & 255;
-            int g = color >> 8 & 255;
-            int r = color >> 16 & 255;
-            return ARGB.color(a, 255 - r, 255 - g, 255 - b);
-        });
+        for (int y = 0; y < original.getHeight(); y++) {
+            for (int x = 0; x < original.getWidth(); x++) {
+                int color = original.getPixel(x, y);
+                image.setPixel(x, y, (color & 0xFF000000) | (~color & 0x00FFFFFF));
+            }
+        }
         return image;
     }
 
