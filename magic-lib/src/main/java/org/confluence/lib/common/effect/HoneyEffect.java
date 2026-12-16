@@ -15,7 +15,7 @@ public class HoneyEffect extends MobEffect {
     }
 
     @Override
-    public boolean applyEffectTick(LivingEntity living, int amplifier) {
+    public boolean applyEffectTick(net.minecraft.server.level.ServerLevel level, LivingEntity living, int amplifier) {
         living.heal(0.1F);
         return true;
     }
