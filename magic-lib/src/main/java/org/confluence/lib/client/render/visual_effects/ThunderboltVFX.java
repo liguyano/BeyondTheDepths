@@ -3,7 +3,7 @@ package org.confluence.lib.client.render.visual_effects;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
@@ -31,7 +31,7 @@ public class ThunderboltVFX extends VisualEffects {
     private float ROTATE1 = 0;
 
     @Override
-    public void render(Vec3 vec3, RandomSource randomSource, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+    public void render(Vec3 vec3, RandomSource randomSource, PoseStack poseStack, SubmitNodeCollector bufferSource, int packedLight) {
 
         ROTATE0 += 0.03F;
         ROTATE1 += 0.03F;
@@ -136,11 +136,15 @@ public class ThunderboltVFX extends VisualEffects {
         for (Vector2f removePoint : removePoints) {
             POINTS_MAP.remove(removePoint);
         }
-        VertexConsumer consumer1 = bufferSource.getBuffer(RenderTypes.debugQuads());
-        drawCube(poseStack, 10F, 0, 0, 0, 255, entityMainPos, new Vector3f(0, 0, 0), true, ROTATE0, ROTATE1, consumer1);
-        drawCube(poseStack, 10.1F, 255, 255, 255, 255, entityMainPos, new Vector3f(0, 0, 0), false, ROTATE0, ROTATE1, consumer1);
-        drawCube(poseStack, 10.3F, 180, 0, 255, 255, entityMainPos, new Vector3f(0, 0, 0), false, ROTATE0, ROTATE1, consumer1);
-        drawCube(poseStack, 11.5F, 128, 0, 255, 127, entityMainPos, new Vector3f(0, 0, 0), false, ROTATE0, ROTATE1, consumer1);
+        final float rotation0 = ROTATE0, rotation1 = ROTATE1;
+        bufferSource.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (submittedPose, consumer1) -> {
+            PoseStack captured = new PoseStack();
+            captured.last().set(submittedPose);
+            drawCube(captured, 10F, 0, 0, 0, 255, entityMainPos, new Vector3f(0, 0, 0), true, rotation0, rotation1, consumer1);
+            drawCube(captured, 10.1F, 255, 255, 255, 255, entityMainPos, new Vector3f(0, 0, 0), false, rotation0, rotation1, consumer1);
+            drawCube(captured, 10.3F, 180, 0, 255, 255, entityMainPos, new Vector3f(0, 0, 0), false, rotation0, rotation1, consumer1);
+            drawCube(captured, 11.5F, 128, 0, 255, 127, entityMainPos, new Vector3f(0, 0, 0), false, rotation0, rotation1, consumer1);
+        });
 
         while ((LIGHTNING.size() < 10) && (random2.nextFloat() < 0.6)) {
             Vector3f facing = new Vector3f(random2.nextFloat() * 2 - 1, random2.nextFloat() * 2 - 1, random2.nextFloat() * 2 - 1);
@@ -179,18 +183,14 @@ public class ThunderboltVFX extends VisualEffects {
                 int i = 0;
                 for (Vector3f lightningVct : listVct) {
                     if (i != 0) {
-                        PoseStack.Pose pose = poseStack.last();
-                        VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.lines());
-                        poseStack.pushPose();
-                        {
-                            consumer.addVertex(pose, beforeVct.x, beforeVct.y, beforeVct.z)
-                                    .setColor(180, 0, 255, alpha)
-                                    .setNormal(pose, 0, 1, 0);
-                            consumer.addVertex(pose, lightningVct.x, lightningVct.y, lightningVct.z)
-                                    .setColor(180, 0, 255, alpha)
-                                    .setNormal(pose, 0, 1, 0);
-                        }
-                        poseStack.popPose();
+                        Vector3f start = new Vector3f(beforeVct), end = new Vector3f(lightningVct);
+                        int opacity = alpha;
+                        bufferSource.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, consumer) -> {
+                            consumer.addVertex(pose, start.x, start.y, start.z)
+                                    .setColor(180, 0, 255, opacity).setNormal(pose, 0, 1, 0).setLineWidth(1.0F);
+                            consumer.addVertex(pose, end.x, end.y, end.z)
+                                    .setColor(180, 0, 255, opacity).setNormal(pose, 0, 1, 0).setLineWidth(1.0F);
+                        });
                     }
                     beforeVct = lightningVct;
                     i++;
@@ -206,7 +206,7 @@ public class ThunderboltVFX extends VisualEffects {
         }
     }
 
-    private void renderLightningPath(PoseStack poseStack, MultiBufferSource bufferSource, List<Vector3f> pathPoints, int red, int green, int blue, int alpha, float side, Vector3f entityPos, boolean face) {
+    private void renderLightningPath(PoseStack poseStack, SubmitNodeCollector bufferSource, List<Vector3f> pathPoints, int red, int green, int blue, int alpha, float side, Vector3f entityPos, boolean face) {
 
         List<Vector3f> points = new ArrayList<>();
         List<Vector3f> points0 = new ArrayList<>();
@@ -247,6 +247,7 @@ public class ThunderboltVFX extends VisualEffects {
             cz /= cLen;
         }
 
+        final float cameraX = cx, cameraY = cy, cameraZ = cz;
         for (int i = 0; i < points0.size() - 1; i++) {
             float s0x = points0.get(i).x, s0y = points0.get(i).y, s0z = points0.get(i).z;
             float e0x = points0.get(i + 1).x, e0y = points0.get(i + 1).y, e0z = points0.get(i + 1).z;
@@ -259,39 +260,35 @@ public class ThunderboltVFX extends VisualEffects {
             float s3x = points3.get(i).x, s3y = points3.get(i).y, s3z = points3.get(i).z;
             float e3x = points3.get(i + 1).x, e3y = points3.get(i + 1).y, e3z = points3.get(i + 1).z;
 
-            VertexConsumer consumer = bufferSource.getBuffer(RenderTypes.debugQuads());
-
-            poseStack.pushPose();
-            {
-                if (face || calculateNormalRaw(s0x, s0y, s0z, e2x, e2y, e2z, e3x, e3y, e3z, cx, cy, cz)) {
-                    consumer.addVertex(pose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, e0x, e0y, e0z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, e3x, e3y, e3z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
+            bufferSource.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (submittedPose, consumer) -> {
+                if (face || calculateNormalRaw(s0x, s0y, s0z, e2x, e2y, e2z, e3x, e3y, e3z, cameraX, cameraY, cameraZ)) {
+                    consumer.addVertex(submittedPose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, e0x, e0y, e0z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, e3x, e3y, e3z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
                 }
 
-                if (face || calculateNormalRaw(s1x, s1y, s1z, e3x, e3y, e3z, s0x, s0y, s0z, cx, cy, cz)) {
-                    consumer.addVertex(pose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, e3x, e3y, e3z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s2x, s2y, s2z).setColor(red, green, blue, alpha);
+                if (face || calculateNormalRaw(s1x, s1y, s1z, e3x, e3y, e3z, s0x, s0y, s0z, cameraX, cameraY, cameraZ)) {
+                    consumer.addVertex(submittedPose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, e3x, e3y, e3z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s2x, s2y, s2z).setColor(red, green, blue, alpha);
                 }
 
-                if (face || calculateNormalRaw(s2x, s2y, s2z, s0x, s0y, s0z, s1x, s1y, s1z, cx, cy, cz)) {
-                    consumer.addVertex(pose, s2x, s2y, s2z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, e3x, e3y, e3z).setColor(red, green, blue, alpha);
+                if (face || calculateNormalRaw(s2x, s2y, s2z, s0x, s0y, s0z, s1x, s1y, s1z, cameraX, cameraY, cameraZ)) {
+                    consumer.addVertex(submittedPose, s2x, s2y, s2z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, e3x, e3y, e3z).setColor(red, green, blue, alpha);
                 }
 
-                if (face || calculateNormalRaw(s3x, s3y, s3z, s1x, s1y, s1z, s2x, s2y, s2z, cx, cy, cz)) {
-                    consumer.addVertex(pose, s3x, s3y, s3z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s2x, s2y, s2z).setColor(red, green, blue, alpha);
-                    consumer.addVertex(pose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
+                if (face || calculateNormalRaw(s3x, s3y, s3z, s1x, s1y, s1z, s2x, s2y, s2z, cameraX, cameraY, cameraZ)) {
+                    consumer.addVertex(submittedPose, s3x, s3y, s3z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s1x, s1y, s1z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s2x, s2y, s2z).setColor(red, green, blue, alpha);
+                    consumer.addVertex(submittedPose, s0x, s0y, s0z).setColor(red, green, blue, alpha);
                 }
-            }
-            poseStack.popPose();
+            });
         }
         poseStack.popPose();
     }
