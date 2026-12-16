@@ -10,7 +10,6 @@ import net.minecraft.server.packs.resources.PreparableReloadListener;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.GsonHelper;
-import net.minecraft.util.profiling.ProfilerFiller;
 import net.neoforged.neoforge.resource.ContextAwareReloadListener;
 import org.confluence.lib.ConfluenceMagicLib;
 
@@ -26,14 +25,12 @@ public abstract class SingleJsonFileReloadListener extends ContextAwareReloadLis
 
     @Override
     public CompletableFuture<Void> reload(
-            PreparableReloadListener.PreparationBarrier stage,
-            ResourceManager resourceManager,
-            ProfilerFiller preparationsProfiler,
-            ProfilerFiller reloadProfiler,
+            PreparableReloadListener.SharedState currentReload,
             Executor backgroundExecutor,
+            PreparableReloadListener.PreparationBarrier stage,
             Executor gameExecutor
     ) {
-        return CompletableFuture.supplyAsync(() -> prepare(resourceManager), backgroundExecutor).thenCompose(stage::wait).thenAcceptAsync(this::apply, gameExecutor);
+        return CompletableFuture.supplyAsync(() -> prepare(currentReload.resourceManager()), backgroundExecutor).thenCompose(stage::wait).thenAcceptAsync(this::apply, gameExecutor);
     }
 
     protected Map<Identifier, JsonElement> prepare(ResourceManager resourceManager) {
