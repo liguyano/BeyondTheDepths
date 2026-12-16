@@ -3,9 +3,11 @@ package org.confluence.lib.util;
 import net.minecraft.server.packs.PathPackResources;
 import net.neoforged.neoforgespi.locating.IModFile;
 
+import java.nio.file.Paths;
+
 public final class ConfluenceResources extends PathPackResources.PathResourcesSupplier {
     public ConfluenceResources(IModFile modFile, String sourcePath) {
-        super(modFile.findResource(sourcePath));
+        super(modFile.getContents().findFile(sourcePath).map(Paths::get).orElseThrow(() -> new IllegalArgumentException("Resource not found in mod file: " + sourcePath)));
     }
 //
 //    public static void initialize(String name) throws ClassNotFoundException {
