@@ -12,7 +12,7 @@ public class MultiplyExplosionDamageCalculator extends ExplosionDamageCalculator
     }
 
     @Override
-    public float getEntityDamageAmount(Explosion explosion, Entity entity) {
-        return super.getEntityDamageAmount(explosion, entity) * multiplier;
+    public float getEntityDamageAmount(Explosion explosion, Entity entity, float exposure) {
+        return super.getEntityDamageAmount(explosion, entity, exposure) * multiplier;
     }
 }
