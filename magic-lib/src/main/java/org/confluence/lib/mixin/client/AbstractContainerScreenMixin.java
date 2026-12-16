@@ -2,6 +2,7 @@ package org.confluence.lib.mixin.client;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.util.TriState;
@@ -54,8 +55,8 @@ public abstract class AbstractContainerScreenMixin implements ILibAbstractContai
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
-    private void onMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
-        TriState triState = confluence$onMouseClicked(mouseX, mouseY, button);
+    private void onMouseClicked(MouseButtonEvent event, boolean bl, CallbackInfoReturnable<Boolean> cir) {
+        TriState triState = confluence$onMouseClicked(event.x(), event.y(), event.button());
         if (!triState.isDefault()) cir.setReturnValue(triState.isTrue());
     }
 }
