@@ -136,10 +136,9 @@ public class PlayerGeoModel extends GeoModel<PlayerGeoAnimatable> {
         // 由 PlayerModel#translateToHand 的 mixin 在渲染手持物品时叠加其位姿
         this.rightItem = frameBone("right_item");
         this.leftItem = frameBone("left_item");
-        GeoBone cape = frameBone("cape");
-        if (cape != null) {
-            state.capeCallback.update(model.cloak, cape);
-        }
+        // Minecraft 26.4 moved the cape into a separate PlayerCapeModel.
+        // It is no longer part of PlayerModel; cape animation must be applied
+        // from the dedicated cape render layer in a follow-up migration.
         // elytra
         GeoBone body = frameBone("body");
         if (body != null) {
