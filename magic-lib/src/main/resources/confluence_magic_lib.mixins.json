@@ -54,6 +54,5 @@
     },
     "mixinextras": {
         "minVersion": "0.5.0"
-    },
-    "refmap": "confluence_magic_lib.refmap.json"
+    }
 }
