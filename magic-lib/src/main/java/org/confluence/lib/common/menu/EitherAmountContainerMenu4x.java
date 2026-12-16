@@ -47,17 +47,17 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
 
         for (int i = 0; i < 4; i++) {
             for (int j = 0; j < 4; j++) {
-                addSlot(new Slot(input, i * 4 + j, j * 18 + 21, i * 18 + 8));
+                addSlot(new Slot(input, i * 4 + j, j * 18 + 21, i * 18 + 8, Slot.Section.INPUT));
             }
         }
 
         for (int k = 0; k < 3; k++) {
             for (int l = 0; l < 9; l++) {
-                addSlot(new Slot(inventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18));
+                addSlot(new Slot(inventory, l + k * 9 + 9, 8 + l * 18, 84 + k * 18, Slot.Section.INVENTORY));
             }
         }
         for (int m = 0; m < 9; m++) {
-            addSlot(new Slot(inventory, m, 8 + m * 18, 142));
+            addSlot(new Slot(inventory, m, 8 + m * 18, 142, Slot.Section.HOTBAR));
         }
 
         addDataSlot(selectedRecipeIndex);
@@ -157,7 +157,7 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
         access.execute((level, pos) -> {
             if (player instanceof ServerPlayer serverPlayer) {
                 input.asCraftingInput(true);
-                this.recipes = player.level().getRecipeManager().getRecipesFor(recipeType, input, player.level());
+                this.recipes = serverPlayer.level().getServer().getRecipeManager().recipeMap().getRecipesFor(recipeType, input, player.level()).toList();
                 if (selectedRecipeIndex.get() >= getRecipesAmount()) {
                     selectedRecipeIndex.set(Math.max(getRecipesAmount() - 1, 0));
                 }
@@ -221,7 +221,7 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
 
             slot.onTake(pPlayer, slotItem);
             if (pIndex == 0) { // resultSlot
-                pPlayer.drop(slotItem, false);
+                pPlayer.drop(slotItem, false, net.minecraft.util.Prediction.PREDICTED);
             }
         }
 
@@ -235,13 +235,13 @@ public abstract class EitherAmountContainerMenu4x<I extends MenuRecipeInput, R e
     public void clearContainerNoUpdate(Player player) {
         if (!player.isAlive() || player instanceof ServerPlayer && ((ServerPlayer) player).hasDisconnected()) {
             for (int j = 0; j < input.getContainerSize(); ++j) {
-                player.drop(input.removeItemNoUpdate(j), false);
+                player.drop(input.removeItemNoUpdate(j), false, net.minecraft.util.Prediction.SERVER_ONLY);
             }
         } else {
             for (int i = 0; i < input.getContainerSize(); ++i) {
                 Inventory inventory = player.getInventory();
                 if (inventory.player instanceof ServerPlayer) {
-                    inventory.placeItemBackInInventory(input.removeItemNoUpdate(i), false);
+                    inventory.placeItemBackInInventory(input.removeItemNoUpdate(i), false, net.minecraft.util.Prediction.SERVER_ONLY);
                 }
             }
         }
