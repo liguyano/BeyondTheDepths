@@ -1,6 +1,5 @@
 package org.confluence.lib.mixed;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.resources.Identifier;
@@ -93,14 +92,9 @@ public interface ILibAbstractContainerScreen {
     }
 
     static void makeTranslucent(GuiGraphicsExtractor guiGraphics, MobEffectInstance instance, Runnable call) {
-        if (ILibMobEffectInstance.of(instance).confluence$isEnabled()) {
-            call.run();
-        } else {
-            RenderSystem.enableBlend();
-            guiGraphics.setColor(1, 1, 1, 0.5F);
-            call.run();
-            guiGraphics.setColor(1, 1, 1, 1);
-            RenderSystem.disableBlend();
-        }
+        // GuiGraphicsExtractor is deferred in 26.4 and no longer supports
+        // mutating a global tint while arbitrary draw calls are recorded.
+        // Keep the draw path functional; alpha styling needs a dedicated GUI pipeline.
+        call.run();
     }
 }
