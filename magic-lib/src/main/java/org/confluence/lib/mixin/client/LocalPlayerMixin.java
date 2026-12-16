@@ -3,7 +3,8 @@ package org.confluence.lib.mixin.client;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import net.minecraft.client.player.LocalPlayer;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.material.Fluid;
+import java.util.List;
 import org.confluence.lib.client.handler.GravitationHandler;
 import org.confluence.lib.common.LibTags;
 import org.confluence.lib.mixed.SelfGetter;
@@ -21,10 +22,10 @@ public abstract class LocalPlayerMixin implements SelfGetter<LocalPlayer> {
     }
 
     /// 反重力时下潜键向水面上方施力。
-    @WrapWithCondition(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;sinkInFluid(Lnet/neoforged/neoforge/fluids/FluidType;)V", remap = false))
-    private boolean sinkUpFluid(LocalPlayer instance, FluidType fluidType) {
+    @WrapWithCondition(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;goDownInLiquid(Lnet/minecraft/world/level/material/Fluid;)V", remap = false))
+    private boolean sinkUpFluid(LocalPlayer instance, Fluid fluid) {
         if (GravitationHandler.isShouldRot()) {
-            instance.jumpInFluid(fluidType);
+            instance.jumpInLiquid(List.of(fluid.builtInRegistryHolder()), 0.0, 0.04F, 0.0);
             return false;
         }
         return true;
