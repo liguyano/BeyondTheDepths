@@ -27,7 +27,7 @@ public class ContainerResultSlot extends Slot {
     @Override
     public void onTake(Player pPlayer, ItemStack pStack) {
         if (recipe != null) {
-            AbstractAmountRecipe.consumeShapeless(container.getContainerSize(), container::getItem, recipe instanceof AbstractAmountRecipe<?> amountRecipe ? amountRecipe.getIngredients() : recipe.placementInfo().ingredients());
+            AbstractAmountRecipe.consumeShapeless(container.getContainerSize(), container::getItem, recipe instanceof AbstractAmountRecipe<?> amountRecipe ? amountRecipe.getIngredients() : net.minecraft.core.NonNullList.copyOf(recipe.placementInfo().ingredients()));
             container.setChanged();
             updateMenu();
         }
