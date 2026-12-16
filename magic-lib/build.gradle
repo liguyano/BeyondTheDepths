@@ -195,8 +195,13 @@ idea {
     }
 }
 
+def generatedMixinResources = layout.buildDirectory.dir("generated/mixin")
+
+sourceSets.main.output.dir(generatedMixinResources, builtBy: tasks.named("compileJava"))
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+    options.compilerArgs.add("-AoutRefMapFile=${generatedMixinResources.get().file('confluence_magic_lib.refmap.json').asFile}")
 }
 
 tasks.register('runLangMerger', JavaExec) {
@@ -230,8 +235,3 @@ tasks.register('portClasspath') {
     }
 }
 
-// Mixin refmap generation for the production runtime.
-mixin {
-    add sourceSets.main, "confluence_magic_lib.refmap.json"
-    config "confluence_magic_lib.mixins.json"
-}
