@@ -32,13 +32,6 @@ public final class LibClientModEvents {
     }
 
     @SubscribeEvent
-    public static void registerClientExtensions(RegisterClientExtensionsEvent event) {
-        if (LibStartupConfig.itemGroups()) {
-            event.registerItem(GroupItemExtension.INSTANCE, GroupItem.getInstance());
-        }
-    }
-
-    @SubscribeEvent
     public static void fmlClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             if (ConfluenceMagicLib.GECKOLIB_LOADED) {
