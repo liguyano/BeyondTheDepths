@@ -23,7 +23,6 @@
         "chunk.LevelChunkSectionMixin",
         "chunk.PalettedContainerMixin",
         "fixer.ChestBlockEntityAccessor",
-        "fixer.RegistryDataLoader$RegistryDataMixin",
         "naturalspawner.MobCategoryMixin",
         "naturalspawner.NaturalSpawnerMixin"
     ],
