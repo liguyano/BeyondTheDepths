@@ -53,8 +53,8 @@ public abstract class ChunkSerializerMixin {
     ) {
         // 从原来的方法里面抄的
         PalettedContainerRO<Holder<Biome>> bakBiome;
-        if (compoundtag.contains("backup_biome", Tag.TAG_COMPOUND)) {
-            bakBiome = codec.parse(NbtOps.INSTANCE, compoundtag.getCompound("backup_biome")).promotePartial(err -> logErrors(pos, k, err)).getOrThrow(ChunkSerializer.ChunkReadException::new);
+        if (compoundtag.getCompound("backup_biome").isPresent()) {
+            bakBiome = codec.parse(NbtOps.INSTANCE, compoundtag.getCompound("backup_biome").orElseThrow()).promotePartial(err -> logErrors(pos, k, err)).getOrThrow(ChunkSerializer.ChunkReadException::new);
         } else {
             bakBiome = DynamicBiomeUtils.judgeBackupBiome(levelchunksection, level.registryAccess().lookupOrThrow(Registries.BIOME));
         }
