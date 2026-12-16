@@ -7,6 +7,11 @@ public class DummyVertexConsumer implements VertexConsumer {
     public static final VertexConsumer INSTANCE = new DummyVertexConsumer();
 
     @Override
+    public VertexConsumer setLineWidth(float width) {
+        return this;
+    }
+
+    @Override
     public VertexConsumer addVertex(float x, float y, float z){
         return this;
     }
