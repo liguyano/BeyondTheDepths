@@ -74,7 +74,7 @@ public abstract class AbstractAmountRecipe<T extends RecipeInput> implements Rec
                 ItemStack itemStack = getItemStackCallback.apply(i);
                 if (itemStack.isEmpty()) continue;
                 if (ingredient.getCustomIngredient() instanceof AmountIngredient amountIngredient) {
-                    if (amountIngredient.ingredient().test(itemStack)) {
+                    if (amountIngredient.ingredient() != null && amountIngredient.ingredient().test(itemStack)) {
                         requires2Count.addTo(j, itemStack.getCount());
                         matches.add(ingredient);
                     }
@@ -148,7 +148,7 @@ public abstract class AbstractAmountRecipe<T extends RecipeInput> implements Rec
                     if (amount == requires2Slots.computeIfAbsent(ingredient, FUNCTION).getB().size()) {
                         continue outer;
                     }
-                    if (ingredient1.test(itemStack)) {
+                    if (ingredient1 != null && ingredient1.test(itemStack)) {
                         requires2Slots.computeIfAbsent(ingredient, FUNCTION).getB().add(i);
                     }
                 } else if (ingredient.test(itemStack)) {
