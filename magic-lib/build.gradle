@@ -226,3 +226,9 @@ tasks.register('portClasspath') {
         println "Wrote " + out
     }
 }
+
+// Mixin refmap generation for the production runtime.
+mixin {
+    add sourceSets.main, "confluence_magic_lib.refmap.json"
+    config "confluence_magic_lib.mixins.json"
+}
