@@ -5,10 +5,7 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
-import org.confluence.lib.ConfluenceMagicLib;
 import org.jetbrains.annotations.Nullable;
-import org.mesdag.particlestorm.api.geckolib.WithCurrentEntity;
 import com.geckolib.animatable.GeoAnimatable;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.instance.InstancedAnimatableInstanceCache;
@@ -116,32 +113,12 @@ public class PlayerGeoAnimatable implements GeoAnimatable {
         return vanillaModel;
     }
 
-    private static class WithParticle extends PlayerGeoAnimatable implements WithCurrentEntity {
-        private WithParticle(AbstractClientPlayer player) {
-            super(player);
-        }
-
-        @Override
-        public Entity getCurrentEntity() {
-            return player;
-        }
-
-        @Override
-        public void setCurrentEntity(Entity entity) {
-            throw new UnsupportedOperationException();
-        }
-    }
-
-    private static class Holder {
-        private static PlayerGeoAnimatable withParticle(AbstractClientPlayer player) {
-            return new WithParticle(player);
-        }
-    }
-
+    /**
+     * ParticleStorm's GeckoLib bridge is not published for Minecraft 26.4 yet.
+     * Keep player animation independent from that optional integration; base
+     * GeckoLib player animation remains available without entity-bound emitters.
+     */
     public static PlayerGeoAnimatable choose(AbstractClientPlayer player) {
-        if (ConfluenceMagicLib.PARTICLESTORM_LOADED) {
-            return Holder.withParticle(player);
-        }
         return new PlayerGeoAnimatable(player);
     }
 }
