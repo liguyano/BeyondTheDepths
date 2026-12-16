@@ -7,7 +7,7 @@ public class ToggleSlot extends Slot implements IToggleSlot {
     public boolean isActive = true;
 
     public ToggleSlot(Container container, int slot, int x, int y)  {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.CONTAINER);
     }
 
     @Override
