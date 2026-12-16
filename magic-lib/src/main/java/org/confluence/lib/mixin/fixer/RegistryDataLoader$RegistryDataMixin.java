@@ -44,7 +44,7 @@ public abstract class RegistryDataLoader$RegistryDataMixin<T> {
             Map<ResourceKey<?>, Exception> loadingErrors,
             CallbackInfo ci
     ) {
-        if (registry instanceof BaseMappedRegistry<T> mappedRegistry) {
+        if (registry instanceof BaseMappedRegistry<?> mappedRegistry) {
             Map<Identifier, Identifier> aliases = ModLoader.postEventWithReturn(
                     new NameFixRegisterEvent.Data(this.data.key())
             ).getAlias();
