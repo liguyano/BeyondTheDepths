@@ -1,6 +1,5 @@
 package org.confluence.lib.api.animation.first_person.use_third_person_animation;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -10,12 +9,11 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -24,9 +22,7 @@ import net.minecraft.world.entity.player.PlayerModelPart;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.ClientHooks;
 import net.neoforged.neoforge.client.event.RenderHandEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
 import org.confluence.lib.api.animation.third_person.ILibAbstractClientPlayer;
 import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
@@ -77,17 +73,17 @@ public final class PlayerGeoFirstPersonHand {
         ModelPart sleevePart = arm == HumanoidArm.RIGHT ? model.rightSleeve : model.leftSleeve;
         ItemStack stack = event.getItemStack();
         PoseStack poseStack = event.getPoseStack();
-        MultiBufferSource buffer = event.getMultiBufferSource();
+        SubmitNodeCollector collector = event.getSubmitNodeCollector();
         int packedLight = event.getPackedLight();
         float armAlpha = config.armAlpha(player.getViewXRot(event.getPartialTick()));
 
         poseStack.pushPose();
         applyEntityTransform(poseStack, player, event.getPartialTick());
         if (config.renderArm()) {
-            renderArm(poseStack, buffer, packedLight, player, armPart, sleevePart, arm, armAlpha);
+            renderArm(poseStack, collector, packedLight, player, armPart, sleevePart, arm, armAlpha);
         }
         if (config.renderItem()) {
-            renderItem(minecraft, player, poseStack, packedLight, animatable, armPart, arm, stack, armAlpha);
+            renderItem(minecraft, player, poseStack, collector, packedLight, armPart, arm, stack);
         }
         poseStack.popPose();
         return true;
@@ -119,7 +115,7 @@ public final class PlayerGeoFirstPersonHand {
         poseStack.translate(0.0F, -1.501F, 0.0F);
     }
 
-    private static void renderArm(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LocalPlayer player, ModelPart armPart, ModelPart sleevePart, HumanoidArm arm, float alpha) {
+    private static void renderArm(PoseStack poseStack, SubmitNodeCollector collector, int packedLight, LocalPlayer player, ModelPart armPart, ModelPart sleevePart, HumanoidArm arm, float alpha) {
         Identifier skin = player.getSkin().body().texturePath();
         boolean fade = alpha < 1.0F;
         int color = fade ? ((int) (Math.clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24) | 0xFFFFFF : -1;
@@ -132,19 +128,19 @@ public final class PlayerGeoFirstPersonHand {
         armPart.visible = true;
         sleevePart.visible = player.isModelPartShown(arm == HumanoidArm.RIGHT ? PlayerModelPart.RIGHT_SLEEVE : PlayerModelPart.LEFT_SLEEVE);
         try {
-            armPart.render(poseStack, buffer.getBuffer(armType), packedLight, OverlayTexture.NO_OVERLAY, color);
-            sleevePart.render(poseStack, buffer.getBuffer(sleeveType), packedLight, OverlayTexture.NO_OVERLAY, color);
+            collector.submitModelPart(armPart, poseStack, armType, packedLight, OverlayTexture.NO_OVERLAY, null, color);
+            collector.submitModelPart(sleevePart, poseStack, sleeveType, packedLight, OverlayTexture.NO_OVERLAY, null, color);
         } finally {
             armPart.visible = armVisible;
             sleevePart.visible = sleeveVisible;
         }
     }
 
-    private static void renderItem(Minecraft minecraft, LocalPlayer player, PoseStack poseStack, int packedLight, PlayerGeoAnimatable animatable, ModelPart armPart, HumanoidArm arm, ItemStack stack, float armAlpha) {
+    private static void renderItem(Minecraft minecraft, LocalPlayer player, PoseStack poseStack, SubmitNodeCollector collector, int packedLight, ModelPart armPart, HumanoidArm arm, ItemStack stack) {
         if (stack.isEmpty()) return;
+        PlayerGeoAnimatable animatable = ILibAbstractClientPlayer.of(player).confluence$getAnimatable();
         GeoBone itemBone = animatable.model.getItem(arm);
         if (itemBone == null) return;
-        boolean left = arm == HumanoidArm.LEFT;
 
         poseStack.pushPose();
         // 与 ItemInHandLayer 一致：先到手掌，再叠加 right_item / left_item 骨骼
@@ -152,35 +148,14 @@ public final class PlayerGeoFirstPersonHand {
         animatable.model.applyFrameItemBone(poseStack, itemBone);
         poseStack.rotate(Axis.XP.rotationDegrees(-90.0F));
         poseStack.rotate(Axis.YP.rotationDegrees(180.0F));
-        poseStack.translate((left ? -1.0F : 1.0F) / 16.0F, 0.125F, -0.625F);
+        poseStack.translate((arm == HumanoidArm.LEFT ? -1.0F : 1.0F) / 16.0F, 0.125F, -0.625F);
 
-        poseStack.pushPose();
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(1, 1, 1, armAlpha);
-        MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
-        ItemDisplayContext context = left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
-        ItemRenderer renderer = minecraft.getItemRenderer();
-        BakedModel p_model = ClientHooks.handleCameraTransforms(poseStack, renderer.getModel(stack, player.level(), player, 261213), context, left);
-        poseStack.translate(-0.5F, -0.5F, -0.5F);
-        if (p_model.isCustomRenderer()) {
-            IClientItemExtensions.of(stack).getCustomRenderer().renderByItem(stack, context, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
-            buffer.endBatch();
-        } else {
-            List<RenderType> renderTypes = new ArrayList<>();
-            for (BakedModel model : p_model.getRenderPasses(stack, true)) {
-                for (RenderType renderType : model.getRenderTypes(stack, true)) {
-                    renderTypes.add(renderType);
-                    VertexConsumer consumer = ItemRenderer.getFoilBufferDirect(buffer, renderType, true, stack.hasFoil());
-                    renderer.renderModelLists(model, stack, packedLight, OverlayTexture.NO_OVERLAY, poseStack, consumer);
-                }
-            }
-            for (RenderType renderType : renderTypes) {
-                buffer.endBatch(renderType);
-            }
-        }
-        poseStack.popPose();
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-
+        ItemDisplayContext context = arm == HumanoidArm.LEFT
+                ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND
+                : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        ItemStackRenderState itemState = new ItemStackRenderState();
+        minecraft.getItemModelResolver().updateForLiving(itemState, stack, context, player);
+        itemState.submit(poseStack, collector, packedLight, OverlayTexture.NO_OVERLAY, 0);
         poseStack.popPose();
     }
 }
