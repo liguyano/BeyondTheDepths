@@ -12,7 +12,7 @@ public class ContainerResultSlot extends Slot {
     protected @Nullable Recipe<?> recipe;
 
     public ContainerResultSlot(Container container, int slot, int x, int y) {
-        super(container, slot, x, y);
+        super(container, slot, x, y, Slot.Section.RESULT);
     }
 
     public void setCurrentRecipe(@Nullable Recipe<?> recipe) {
