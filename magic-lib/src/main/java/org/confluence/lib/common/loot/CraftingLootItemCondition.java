@@ -7,9 +7,7 @@ import com.mojang.serialization.MapLike;
 import com.mojang.serialization.RecordBuilder;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
-import net.minecraft.world.level.storage.loot.predicates.LootItemConditionType;
 import net.neoforged.neoforge.common.conditions.ICondition;
-import org.confluence.lib.ConfluenceMagicLib;
 
 import java.util.stream.Stream;
 
@@ -36,8 +34,14 @@ public record CraftingLootItemCondition(ICondition condition) implements LootIte
     };
 
     @Override
-    public LootItemConditionType getType() {
-        return ConfluenceMagicLib.CRAFTING_LOOT_ITEM_CONDITION.get();
+    public MapCodec<CraftingLootItemCondition> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public Boolean constantValue(ConstantConditionEvaluationContext context) {
+        // NeoForge conditions depend on the active server resources, not just loot context keys.
+        return null;
     }
 
     @Override
