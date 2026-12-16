@@ -21,6 +21,6 @@ public class FunctionItem extends TooltipItem implements IFunctionCouldEnable {
 
     @Override
     public Component getName(ItemStack stack) {
-        return isEnabled(stack) ? super.getName(stack) : Component.translatable(getDescriptionId(stack) + ".disable");
+        return isEnabled(stack) ? super.getName(stack) : Component.translatable(getDescriptionId() + ".disable");
     }
 }
