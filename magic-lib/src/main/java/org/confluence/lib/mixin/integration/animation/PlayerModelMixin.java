@@ -4,9 +4,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import org.confluence.lib.api.animation.third_person.ILibAbstractClientPlayer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -41,14 +41,13 @@ public abstract class PlayerModelMixin {
         }
     }
 
+    @Unique
     private static ILibAbstractClientPlayer confluence$getPlayer(AvatarRenderState state) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return null;
         }
         Entity entity = minecraft.level.getEntity(state.id);
-        return entity instanceof LivingEntity && entity instanceof ILibAbstractClientPlayer player
-                ? player
-                : null;
+        return entity instanceof ILibAbstractClientPlayer player ? player : null;
     }
 }
