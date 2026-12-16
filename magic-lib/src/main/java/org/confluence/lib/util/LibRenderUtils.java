@@ -1,12 +1,10 @@
 package org.confluence.lib.util;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -25,21 +23,20 @@ public final class LibRenderUtils {
     public static final int[] FULL_BRIGHT = {0xF000F0, 0xF000F0, 0xF000F0, 0xF000F0};
 
     public static void setupOverlayRenderState(boolean blend, boolean depthTest) {
+        // 26.4 moved shader selection into render pipelines. Preserve only the
+        // fixed-function state toggles still used by legacy overlay callers.
         if (blend) {
-            RenderSystem.enableBlend();
-            RenderSystem.defaultBlendFunc();
+            GL11.glEnable(GL11.GL_BLEND);
+            GL14.glBlendFuncSeparate(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ONE, GL11.GL_ZERO);
         } else {
-            RenderSystem.disableBlend();
+            GL11.glDisable(GL11.GL_BLEND);
         }
 
         if (depthTest) {
-            RenderSystem.enableDepthTest();
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
         } else {
-            RenderSystem.disableDepthTest();
+            GL11.glDisable(GL11.GL_DEPTH_TEST);
         }
-
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
     }
 
     public static boolean shouldDrawSurvivalElements(Minecraft minecraft) {
