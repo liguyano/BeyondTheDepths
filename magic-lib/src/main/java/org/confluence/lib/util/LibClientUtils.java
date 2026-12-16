@@ -44,7 +44,7 @@ public final class LibClientUtils {
     /// @param path        文件全路径，比如<code>FMLPaths.GAMEDIR.get().resolve("redstone.png")</code>
     /// @param argbMixer   argb的混合方法
     public static void writeImageToFile(NativeImage nativeImage, Path path, Function4<Integer, Integer, Integer, Integer, Integer> argbMixer) {
-        int[] pixels = nativeImage.getPixelsRGBA();
+        int[] pixels = nativeImage.getPixelsABGR();
         Path parent = path.getParent();
         try {
             if (!Files.exists(parent)) Files.createDirectories(parent);
@@ -74,7 +74,7 @@ public final class LibClientUtils {
         int height = original.getHeight();
         NativeImage image = new NativeImage(original.format(), width, height, false);
         image.copyFrom(original);
-        int[] pixels = original.getPixelsRGBA();
+        int[] pixels = original.getPixelsABGR();
         int[] average = new int[pixels.length];
         int u = 0;
         int d = 255;
@@ -110,7 +110,7 @@ public final class LibClientUtils {
                 int avg = color & 255;
                 avg = (int) ((avg - d) * x) + y;
                 int a = color >> 8 & 255;
-                image.setPixelRGBA(j, i, ARGB.color(a, avg, avg, avg));
+                image.setPixel(j, i, ARGB.color(a, avg, avg, avg));
             }
         }
         return image;
@@ -134,7 +134,7 @@ public final class LibClientUtils {
         for (int i = 0; i < height; i++) {
             int color = i % 4 < 2 ? -256 : -1;
             for (int j = 0; j < width; j++) {
-                blueWhite.setPixelRGBA(j, i, color);
+                blueWhite.setPixel(j, i, color);
             }
         }
         return blueWhite;
