@@ -1,39 +1,28 @@
 package org.confluence.lib.client.render.item;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.Sheets;
-import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.state.level.PlayerRenderState;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Small 26.4-compatible IClientItemExtensions implementation.
+ *
+ * Custom item rendering is no longer provided by IClientItemExtensions in
+ * Minecraft 26.4; item visuals must be implemented by the client item-model
+ * pipeline. This class therefore retains hand transforms and arm poses only.
+ */
 public class SimpleClientItemExtensions implements IClientItemExtensions {
-    protected RenderByItemCallback renderByItemCallback = (minecraft, stack, displayContext, poseStack, buffer, packedLight, packedOverlay) -> renderSimpleItem(minecraft, stack, poseStack, buffer, packedLight, packedOverlay);
-    protected BlockEntityWithoutLevelRenderer renderer;
-    protected HandTransformPredicate handTransformPredicate = IClientItemExtensions.super::applyForgeHandTransform;
+    protected HandTransformPredicate handTransformPredicate = IClientItemExtensions.super::applyCustomHandTransform;
     protected ArmPoseGetter armPoseGetter = IClientItemExtensions.super::getArmPose;
 
-    public SimpleClientItemExtensions noRenderer() {
-        this.renderByItemCallback = (minecraft, stack, displayContext, poseStack, buffer, packedLight, packedOverlay) -> {};
-        return this;
-    }
-
-    public SimpleClientItemExtensions customRenderer(RenderByItemCallback callback) {
-        this.renderByItemCallback = callback;
-        return this;
-    }
-
     public SimpleClientItemExtensions handTransform(boolean force) {
-        this.handTransformPredicate = (poseStack, player, arm, itemInHand, partialTick, equipProcess, swingProcess) -> force;
+        this.handTransformPredicate = (poseStack, playerState, arm, itemInHand, partialTick, equipProcess, swingProcess) -> force;
         return this;
     }
 
@@ -53,16 +42,8 @@ public class SimpleClientItemExtensions implements IClientItemExtensions {
     }
 
     @Override
-    public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-        if (renderer == null) {
-            this.renderer = new Renderer(Minecraft.getInstance());
-        }
-        return renderer;
-    }
-
-    @Override
-    public boolean applyForgeHandTransform(PoseStack poseStack, LocalPlayer player, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
-        return handTransformPredicate.force(poseStack, player, arm, itemInHand, partialTick, equipProcess, swingProcess);
+    public boolean applyCustomHandTransform(PoseStack poseStack, PlayerRenderState playerRenderState, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess) {
+        return handTransformPredicate.force(poseStack, playerRenderState, arm, itemInHand, partialTick, equipProcess, swingProcess);
     }
 
     @Override
@@ -70,40 +51,13 @@ public class SimpleClientItemExtensions implements IClientItemExtensions {
         return armPoseGetter.get(entityLiving, hand, itemStack);
     }
 
-    public static void renderSimpleItem(Minecraft minecraft, ItemStack stack, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        minecraft.getItemRenderer().renderModelLists(
-                minecraft.getItemRenderer().getModel(stack, minecraft.level, null, 260109),
-                stack, packedLight, packedOverlay, poseStack,
-                ItemRenderer.getFoilBufferDirect(buffer, Sheets.translucentCullBlockSheet(), true, stack.hasFoil())
-        );
-    }
-
-    @FunctionalInterface
-    public interface RenderByItemCallback {
-        void render(Minecraft minecraft, ItemStack stack, ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay);
-    }
-
     @FunctionalInterface
     public interface HandTransformPredicate {
-        boolean force(PoseStack poseStack, LocalPlayer player, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess);
+        boolean force(PoseStack poseStack, PlayerRenderState playerRenderState, HumanoidArm arm, ItemStack itemInHand, float partialTick, float equipProcess, float swingProcess);
     }
 
     @FunctionalInterface
     public interface ArmPoseGetter {
         @Nullable HumanoidModel.ArmPose get(LivingEntity living, InteractionHand hand, ItemStack itemStack);
-    }
-
-    private class Renderer extends BlockEntityWithoutLevelRenderer {
-        private final Minecraft minecraft;
-
-        public Renderer(Minecraft minecraft) {
-            super(minecraft.getBlockEntityRenderDispatcher(), minecraft.getEntityModels());
-            this.minecraft = minecraft;
-        }
-
-        @Override
-        public void renderByItem(ItemStack stack, ItemDisplayContext displayContext, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-            renderByItemCallback.render(minecraft, stack, displayContext, poseStack, buffer, packedLight, packedOverlay);
-        }
     }
 }
