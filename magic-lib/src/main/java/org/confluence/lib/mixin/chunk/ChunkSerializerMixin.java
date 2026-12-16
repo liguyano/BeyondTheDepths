@@ -1,63 +1,76 @@
 package org.confluence.lib.mixin.chunk;
 
-import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.serialization.Codec;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.LevelChunkSection;
+import net.minecraft.world.level.chunk.PalettedContainerFactory;
 import net.minecraft.world.level.chunk.PalettedContainerRO;
 import net.minecraft.world.level.chunk.ProtoChunk;
-import net.minecraft.world.level.chunk.storage.ChunkSerializer;
+import net.minecraft.world.level.chunk.storage.SerializableChunkData;
 import org.confluence.lib.common.worldgen.biome.DynamicBiomeUtils;
 import org.confluence.lib.mixed.ILevelChunkSection;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/// 把动态群系用到的「纯净群系备份」存进区块 NBT（字段名 `backup_biome`）。
-///
-/// 读不到该字段时按当前群系重新推导，所以**旧存档可直接兼容**：
-/// 老区块没有这个字段，首次读取会就地推导一份。
-@Mixin(ChunkSerializer.class)
+@Mixin(SerializableChunkData.class)
 public abstract class ChunkSerializerMixin {
-    @Shadow
-    private static void logErrors(ChunkPos chunkPos, int chunkSectionY, String errorMessage) {}
-
-    @Inject(method = "write", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/chunk/LevelChunkSection;getBiomes()Lnet/minecraft/world/level/chunk/PalettedContainerRO;"))
-    private static void write(
-            CallbackInfoReturnable<CompoundTag> cir,
-            @Local Codec<PalettedContainerRO<Holder<Biome>>> codec,
-            @Local(ordinal = 1) CompoundTag sectionTag,
-            @Local LevelChunkSection levelchunksection
-    ) {
-        sectionTag.put("backup_biome", codec.encodeStart(NbtOps.INSTANCE, ILevelChunkSection.of(levelchunksection).confluence$getBackupBiome()).getOrThrow());
+    @Inject(method = "parse", at = @At("RETURN"))
+    private static void readBackup(LevelHeightAccessor height, PalettedContainerFactory factory, CompoundTag chunkTag,
+                                   CallbackInfoReturnable<SerializableChunkData> cir) {
+        SerializableChunkData data = cir.getReturnValue();
+        if (data == null) return;
+        var codec = factory.biomeContainerCodec();
+        ListTag tags = chunkTag.getListOrEmpty("sections");
+        java.util.Map<Integer, CompoundTag> byY = new java.util.HashMap<>();
+        for (int i = 0; i < tags.size(); i++) {
+            tags.getCompound(i).ifPresent(tag -> byY.put((int) tag.getByteOr("Y", (byte) 0), tag));
+        }
+        for (var section : data.sectionData()) {
+            if (section.chunkSection() == null) continue;
+            CompoundTag tag = byY.get(section.y());
+            PalettedContainerRO<Holder<Biome>> backup = tag == null ? null :
+                    tag.getCompound("backup_biome").map(value -> codec.parse(NbtOps.INSTANCE, value).getOrThrow()).orElse(null);
+            ILevelChunkSection.of(section.chunkSection()).confluence$setBackupBiome(backup);
+        }
     }
 
-    @Inject(method = "read", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/ai/village/poi/PoiManager;checkConsistencyWithBlocks(Lnet/minecraft/core/SectionPos;Lnet/minecraft/world/level/chunk/LevelChunkSection;)V"))
-    private static void read(
-            CallbackInfoReturnable<ProtoChunk> cir,
-            @Local(argsOnly = true) ServerLevel level,
-            @Local(argsOnly = true) ChunkPos pos,
-            @Local Codec<PalettedContainerRO<Holder<Biome>>> codec,
-            @Local(ordinal = 1) CompoundTag compoundtag,
-            @Local(ordinal = 2) int k,
-            @Local LevelChunkSection levelchunksection
-    ) {
-        // 从原来的方法里面抄的
-        PalettedContainerRO<Holder<Biome>> bakBiome;
-        if (compoundtag.getCompound("backup_biome").isPresent()) {
-            bakBiome = codec.parse(NbtOps.INSTANCE, compoundtag.getCompound("backup_biome").orElseThrow()).promotePartial(err -> logErrors(pos, k, err)).getOrThrow(ChunkSerializer.ChunkReadException::new);
-        } else {
-            bakBiome = DynamicBiomeUtils.judgeBackupBiome(levelchunksection, level.registryAccess().lookupOrThrow(Registries.BIOME));
+    @Inject(method = "read", at = @At("RETURN"))
+    private void restoreMissingBackup(ServerLevel level, net.minecraft.world.entity.ai.village.poi.PoiManager poiManager, net.minecraft.world.level.chunk.storage.RegionStorageInfo regionInfo, ChunkPos pos, CallbackInfoReturnable<ProtoChunk> cir) {
+        ProtoChunk chunk = cir.getReturnValue();
+        if (chunk == null) return;
+        for (LevelChunkSection section : chunk.getSections()) {
+            var extra = ILevelChunkSection.of(section);
+            if (extra.confluence$getBackupBiome() == null) {
+                extra.confluence$setBackupBiome(DynamicBiomeUtils.judgeBackupBiome(section, level.registryAccess().lookupOrThrow(Registries.BIOME)));
+            }
         }
-        ILevelChunkSection.of(levelchunksection).confluence$setBackupBiome(bakBiome);
+    }
+
+    @Inject(method = "write", at = @At("RETURN"))
+    private void write(CallbackInfoReturnable<CompoundTag> cir) {
+        SerializableChunkData data = (SerializableChunkData) (Object) this;
+        var codec = data.containerFactory().biomeContainerCodec();
+        java.util.Map<Integer, LevelChunkSection> byY = new java.util.HashMap<>();
+        for (var section : data.sectionData()) {
+            if (section.chunkSection() != null) byY.put(section.y(), section.chunkSection());
+        }
+        ListTag tags = cir.getReturnValue().getListOrEmpty("sections");
+        for (int i = 0; i < tags.size(); i++) {
+            tags.getCompound(i).ifPresent(tag -> {
+                LevelChunkSection section = byY.get((int) tag.getByteOr("Y", (byte) 0));
+                if (section == null) return;
+                var backup = ILevelChunkSection.of(section).confluence$getBackupBiome();
+                if (backup != null) tag.put("backup_biome", codec.encodeStart(NbtOps.INSTANCE, backup).getOrThrow());
+            });
+        }
     }
 }
