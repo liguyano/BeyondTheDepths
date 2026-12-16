@@ -33,7 +33,6 @@
         "client.BlockModelShaperMixin",
         "client.ClientEntityMixin",
         "client.ClientItemStackMixin",
-        "client.ClientLivingEntityMixin",
         "client.ClientPacketListenerMixin",
         "client.ClientPlayerMixin",
         "client.CreativeModeInventoryScreenMixin",
@@ -48,7 +47,7 @@
         "client.LocalPlayerAccessor",
         "client.LocalPlayerMixin",
         "client.MissingTextureAtlasSpriteMixin",
-        "client.MouseHandlerMixin",
+        "client.MouseHandlerMixin"
     ],
     "injectors": {
         "defaultRequire": 1
