@@ -24,7 +24,7 @@ public final class LibDateUtils {
     public static final int _19$30 = getDayTime(19, 30);
 
     public static int getDayTime(Level level) {
-        return getDayTime(level.getDayTime());
+        return getDayTime(level.getDefaultClockTime());
     }
 
     public static int getDayTime(long dayTime) {
