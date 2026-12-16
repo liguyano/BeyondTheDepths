@@ -75,7 +75,7 @@ public class GroupItem extends Item {
 
     public static class Stacks implements DataComponentType<Stacks> {
         public static final Stacks EMPTY = new Stacks(ConfluenceMagicLib.asResource("empty"), false, new ItemStack[0], -1);
-        public static final Codec<Stacks> CODEC = Codec.unit(EMPTY);
+        public static final Codec<Stacks> CODEC = com.mojang.serialization.MapCodec.unit(EMPTY).codec();
         public static final StreamCodec<ByteBuf, Stacks> STREAM_CODEC = StreamCodec.unit(EMPTY);
         private static final AtomicInteger cachedId = new AtomicInteger();
 
@@ -137,6 +137,11 @@ public class GroupItem extends Item {
 
         public int getId() {
             return id;
+        }
+
+        @Override
+        public boolean ignoreSwapAnimation() {
+            return false;
         }
 
         @Override
@@ -259,6 +264,11 @@ public class GroupItem extends Item {
     public record BelongsTo(Identifier name) implements DataComponentType<BelongsTo> {
         public static final Codec<BelongsTo> CODEC = Identifier.CODEC.xmap(BelongsTo::new, BelongsTo::name);
         public static final StreamCodec<ByteBuf, BelongsTo> STREAM_CODEC = Identifier.STREAM_CODEC.map(BelongsTo::new, BelongsTo::name);
+
+        @Override
+        public boolean ignoreSwapAnimation() {
+            return false;
+        }
 
         @Override
         public Codec<BelongsTo> codec() {
