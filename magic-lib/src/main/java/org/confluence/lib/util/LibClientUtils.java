@@ -35,7 +35,7 @@ import java.nio.file.Path;
 public final class LibClientUtils {
     public static final ClampedItemPropertyFunction COULD_ENABLE_PROPERTY_FUNCTION = (stack, level, living, seed) -> {
         CompoundTag tag = LibUtils.getItemStackNbtIfPresent(stack);
-        return tag != null && tag.getBoolean(IFunctionCouldEnable.DISABLE_KEY) ? 0 : 1;
+        return tag != null && tag.getBoolean(IFunctionCouldEnable.DISABLE_KEY).orElse(false) ? 0 : 1;
     };
 
     /// 将游戏缓存的贴图写入文件
