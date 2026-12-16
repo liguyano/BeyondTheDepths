@@ -85,7 +85,7 @@ public final class LibGameEvents {
 
     @SubscribeEvent
     public static void playerNaturalHeal(PlayerNaturalHealEvent event) {
-        if (event.getEntity().getActiveEffects().stream().anyMatch(instance -> instance.getCures().contains(LibUtils.DENY_HEAL))) {
+        if (event.getEntity().getActiveEffects().stream().anyMatch(instance -> instance.getEffect().is(LibUtils.DENY_HEAL))) {
             event.setCanceled(true);
         }
     }
