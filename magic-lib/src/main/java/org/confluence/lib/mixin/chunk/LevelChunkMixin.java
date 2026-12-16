@@ -2,13 +2,11 @@ package org.confluence.lib.mixin.chunk;
 
 import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.levelgen.blending.BlendingData;
@@ -39,12 +37,12 @@ public abstract class LevelChunkMixin extends ChunkAccess {
             ChunkPos chunkPos,
             UpgradeData upgradeData,
             LevelHeightAccessor levelHeightAccessor,
-            Registry<Biome> biomeRegistry,
+            PalettedContainerFactory containerFactory,
             long inhabitedTime,
             @Nullable LevelChunkSection[] sections,
             @Nullable BlendingData blendingData
     ) {
-        super(chunkPos, upgradeData, levelHeightAccessor, biomeRegistry, inhabitedTime, sections, blendingData);
+        super(chunkPos, upgradeData, levelHeightAccessor, containerFactory, inhabitedTime, sections, blendingData);
     }
 
     @Inject(method = "<init>(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/chunk/ProtoChunk;Lnet/minecraft/world/level/chunk/LevelChunk$PostLoadProcessor;)V", at = @At("RETURN"))
