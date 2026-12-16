@@ -13,13 +13,13 @@ public interface IFunctionCouldEnable {
     }
 
     default boolean isEnabled(ItemStack itemStack) {
-        return !LibUtils.getItemStackNbtNoCopy(itemStack).getBoolean(getDisableKey());
+        return !LibUtils.getItemStackNbtNoCopy(itemStack).getBoolean(getDisableKey()).orElse(false);
     }
 
     default void cycleEnable(ItemStack itemStack) {
         LibUtils.updateItemStackNbt(itemStack, tag -> {
             String key = getDisableKey();
-            tag.putBoolean(key, !tag.getBoolean(key));
+            tag.putBoolean(key, !tag.getBoolean(key).orElse(false));
         });
     }
 
