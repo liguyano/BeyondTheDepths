@@ -27,8 +27,8 @@ public class TooltipItem extends CustomRarityItem {
     }
 
     @Override
-    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        tooltipComponents.addAll(tooltips);
+    public void appendHoverText(ItemStack stack, TooltipContext context, net.minecraft.world.item.component.TooltipDisplay display, java.util.function.Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
+        tooltips.forEach(tooltipComponents);
     }
 
     public static List<Component> getTooltipsFromString(String id, int lineCount, ChatFormatting chatFormatting) {
