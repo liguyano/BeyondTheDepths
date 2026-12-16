@@ -598,7 +598,7 @@ public final class LibEntityUtils {
         if (id < 0) return null;
         Entity entity = level.getEntity(id);
         if (entity != null) return entity;
-        for (PartEntity<?> part : level.getPartEntities()) {
+        for (PartEntity<?> part : level.dragonParts()) {
             if (part.getId() == id && !part.getParent().isRemoved()) return part;
         }
         return null;
@@ -658,7 +658,7 @@ public final class LibEntityUtils {
         List<Entity> result = new ArrayList<>(level.getEntities(exclude, bounds, eligible));
         Set<Entity> seen = Collections.newSetFromMap(new IdentityHashMap<>());
         seen.addAll(result);
-        for (PartEntity<?> part : level.getPartEntities()) {
+        for (PartEntity<?> part : level.dragonParts()) {
             if (part == exclude || part.getParent() == exclude || part.isRemoved() || part.getParent().isRemoved()
                     || !part.getBoundingBox().intersects(bounds) || !seen.add(part)) continue;
             if (eligible.test(part)) result.add(part);
