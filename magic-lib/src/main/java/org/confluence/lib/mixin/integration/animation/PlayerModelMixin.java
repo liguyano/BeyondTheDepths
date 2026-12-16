@@ -22,7 +22,7 @@ public abstract class PlayerModelMixin {
     @Inject(method = "setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V", at = @At("TAIL"))
     private void update(CallbackInfo ci, @Local(argsOnly = true) LivingEntity living) {
         if (living instanceof ILibAbstractClientPlayer player) {
-            player.confluence$getAnimatable().handleAnimations(Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(false));
+            player.confluence$getAnimatable().handleAnimations(Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false));
         }
     }
 }
