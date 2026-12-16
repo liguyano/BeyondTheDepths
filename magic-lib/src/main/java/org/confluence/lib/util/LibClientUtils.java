@@ -1,20 +1,12 @@
 package org.confluence.lib.util;
 
 import com.mojang.authlib.GameProfile;
-import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.Lighting;
 import com.mojang.blaze3d.platform.NativeImage;
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexSorting;
 import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Function4;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.item.ClampedItemPropertyFunction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.util.ARGB;
@@ -23,8 +15,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import org.confluence.lib.common.item.IFunctionCouldEnable;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fStack;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -139,43 +129,17 @@ public final class LibClientUtils {
         return blueWhite;
     }
 
+    /**
+     * Off-screen item capture used the pre-26.4 immediate rendering API.
+     * The new deferred GUI renderer requires a PictureInPictureRenderState
+     * implementation; fail explicitly rather than returning a misleading image.
+     */
     public static NativeImage getGuiItem(Item item, int size) {
         return getGuiItem(item.getDefaultInstance(), size);
     }
 
     public static NativeImage getGuiItem(ItemStack stack, int size) {
-        TextureTarget target = new TextureTarget(size, size, true, Minecraft.ON_OSX);
-        target.setClearColor(0, 0, 0, 0);
-        Minecraft minecraft = Minecraft.getInstance();
-        MultiBufferSource.BufferSource bufferSource = minecraft.renderBuffers().bufferSource();
-        target.clear(Minecraft.ON_OSX);
-        target.bindWrite(true);
-        RenderSystem.setProjectionMatrix(new Matrix4f().setOrtho(0, size, size, 0, -1000F, 1000F), VertexSorting.ORTHOGRAPHIC_Z);
-
-        Matrix4fStack view = RenderSystem.getModelViewStack();
-        view.pushMatrix();
-        view.setTranslation(0F, 0F, 0F);
-        RenderSystem.applyModelViewMatrix();
-
-        Lighting.setupNetherLevel();
-        GuiGraphicsExtractor guiGraphics = new GuiGraphicsExtractor(minecraft, bufferSource);
-        PoseStack pose = guiGraphics.pose();
-        pose.pushPose();
-        float scale = size / 16F;
-        pose.scale(scale, scale, 1);
-        guiGraphics.renderItem(stack, 0, 0, 251017);
-        pose.popPose();
-
-        target.bindRead();
-        RenderSystem.bindTexture(target.getColorTextureId());
-        NativeImage image = new NativeImage(size, size, false);
-        image.downloadTexture(0, false);
-        image.flipY();
-        target.unbindRead();
-        target.unbindWrite();
-        view.popMatrix();
-        RenderSystem.applyModelViewMatrix();
-        return image;
+        throw new UnsupportedOperationException("getGuiItem must be migrated to the 26.4 picture-in-picture rendering API");
     }
 
     public static @Nullable Player getPlayer() {
