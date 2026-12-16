@@ -31,7 +31,7 @@ public final class CrossDustParticleOptions implements ParticleOptions {
             Codec.INT.fieldOf("roll").forGetter(thisOptions -> thisOptions.roll),
             ExtraCodecs.VECTOR4F.fieldOf("rollCurve").forGetter(thisOptions -> thisOptions.rollCurve),
             Codec.INT.fieldOf("flags").forGetter(thisOptions -> thisOptions.flags)
-    ).apply(instance, CrossDustParticleOptions::new));
+    ).apply(instance, (center, edge, velocity, speed, scale, lifetime, roll, curve, flags) -> new CrossDustParticleOptions(center, edge, new Vector3f(velocity), new Vector4f(speed), scale, lifetime, roll, new Vector4f(curve), flags)));
 
     private static final StreamCodec<ByteBuf, Vector4f> VEC4F_CODEC = new StreamCodec<>() {
         @Override
@@ -53,7 +53,7 @@ public final class CrossDustParticleOptions implements ParticleOptions {
         public CrossDustParticleOptions decode(FriendlyByteBuf buffer) {
             int centerColor = ByteBufCodecs.INT.decode(buffer);
             int edgeColor = ByteBufCodecs.INT.decode(buffer);
-            Vector3f velocity = ByteBufCodecs.VECTOR3F.decode(buffer);
+            Vector3f velocity = new Vector3f(ByteBufCodecs.VECTOR3F.decode(buffer));
             Vector4f speedCurve = VEC4F_CODEC.decode(buffer);
             float scale = ByteBufCodecs.FLOAT.decode(buffer);
             int lifetime = ByteBufCodecs.VAR_INT.decode(buffer);
