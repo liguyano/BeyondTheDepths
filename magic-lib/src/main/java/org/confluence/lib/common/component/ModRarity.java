@@ -73,6 +73,11 @@ public record ModRarity(String name, int color, boolean special) implements Data
     }
 
     @Override
+    public boolean ignoreSwapAnimation() {
+        return false;
+    }
+
+    @Override
     public @Nullable Codec<ModRarity> codec() {
         return CODEC;
     }
