@@ -1,6 +1,7 @@
 package org.confluence.lib.mixin.client;
 
-import com.llamalad7.mixinextras.sugar.Local;
+import net.minecraft.client.gui.components.inventory.SlotWidget;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
@@ -28,7 +29,7 @@ public abstract class CreativeModeInventoryScreenMixin implements SelfGetter<Cre
     private CreativeModeTab confluence$lastCreativeModeTab;
 
     @Shadow
-    protected abstract void refreshCurrentTabContents(Collection<ItemStack> items);
+    private void refreshCurrentTabContents(Collection<ItemStack> items) { throw new AssertionError(); }
 
     @Unique
     private void confluence$check() {
@@ -50,8 +51,10 @@ public abstract class CreativeModeInventoryScreenMixin implements SelfGetter<Cre
         confluence$check();
     }
 
-    @Inject(method = "slotClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/CreativeModeInventoryScreen$ItemPickerMenu;getCarried()Lnet/minecraft/world/item/ItemStack;", ordinal = 7), cancellable = true)
-    private void checkIsGroupItem(CallbackInfo ci, @Local(argsOnly = true) Slot slot) {
+    @Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), cancellable = true)
+    private void checkIsGroupItem(SlotWidget widget, int slotId, int buttonNum, ContainerInput input, CallbackInfo ci) {
+        if (widget == null || input != ContainerInput.PICKUP) return;
+        Slot slot = widget.slot();
         if (ILibAbstractContainerScreen.of(confluence$self()).confluence$shouldRenderGroupBackground()) {
             ItemStack stack = slot.getItem();
             if (stack.is(GroupItem.getInstance())) {
