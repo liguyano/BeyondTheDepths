@@ -24,16 +24,20 @@ import java.util.function.BiFunction;
 public abstract class AbstractRecipeProvider extends RecipeProvider {
     private final List<Appender<?>> appenders = new LinkedList<>();
 
-    public AbstractRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookup) {
-        super(output, lookup);
+    private final PackOutput.PathProvider recipePathProvider;
+
+    public AbstractRecipeProvider(PackOutput output, net.minecraft.data.worldgen.BootstrapContext<net.minecraft.world.item.crafting.Recipe<?>> recipes, net.minecraft.data.worldgen.BootstrapContext<net.minecraft.advancements.Advancement> advancements) {
+        super(recipes, advancements);
+        this.recipePathProvider = output.createPathProvider(PackOutput.Target.DATA_PACK, "recipe");
     }
 
-    @Override
+    public final void bootstrapRecipes() {
+        buildRecipes();
+    }
+
     protected CompletableFuture<?> run(CachedOutput output, HolderLookup.Provider registries) {
-        CompletableFuture<?> future = super.run(output, registries);
         return CompletableFuture.supplyAsync(() -> {
             List<CompletableFuture<?>> futures = new LinkedList<>();
-            futures.add(future);
             for (Appender<?> appender : appenders) {
                 for (Map.Entry<Path, JsonElement> entry : appender.generate(pathProvider(), registries).entrySet()) {
                     futures.add(DataProvider.saveStable(output, entry.getValue(), entry.getKey()));
