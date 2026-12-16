@@ -120,7 +120,7 @@ public final class PlayerGeoFirstPersonHand {
     }
 
     private static void renderArm(PoseStack poseStack, MultiBufferSource buffer, int packedLight, LocalPlayer player, ModelPart armPart, ModelPart sleevePart, HumanoidArm arm, float alpha) {
-        Identifier skin = player.getSkin().texture();
+        Identifier skin = player.getSkin().body().texturePath();
         boolean fade = alpha < 1.0F;
         int color = fade ? ((int) (Math.clamp(alpha, 0.0F, 1.0F) * 255.0F) << 24) | 0xFFFFFF : -1;
         // 半透明时手臂也要用 translucent 渲染类型，原版 entitySolid 不处理顶点 alpha；
@@ -160,7 +160,7 @@ public final class PlayerGeoFirstPersonHand {
         MultiBufferSource.BufferSource buffer = minecraft.renderBuffers().bufferSource();
         ItemDisplayContext context = left ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         ItemRenderer renderer = minecraft.getItemRenderer();
-        BakedModel p_model = ClientHooks.handleCameraTransforms(poseStack, renderer.getModel(stack, player.clientLevel, player, 261213), context, left);
+        BakedModel p_model = ClientHooks.handleCameraTransforms(poseStack, renderer.getModel(stack, player.level(), player, 261213), context, left);
         poseStack.translate(-0.5F, -0.5F, -0.5F);
         if (p_model.isCustomRenderer()) {
             IClientItemExtensions.of(stack).getCustomRenderer().renderByItem(stack, context, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
