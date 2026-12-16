@@ -5,7 +5,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.util.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
@@ -82,9 +81,9 @@ public final class LibClientGameEvents {
         Optional<ResourceKey<MobEffect>> optional = effect.unwrapKey();
         List<Component> tooltip = event.getTooltip();
         if (optional.isPresent()) {
-            Identifier id = optional.get().location();
+            Identifier id = optional.get().identifier();
             String key = Util.makeDescriptionId("tooltip.effect", id) + ".0";
-            if (!NeoForge.EVENT_BUS.post(new OnGatherEffectScreenTooltipsEvent(effect, id, key, tooltip::add)).isCanceled() && I18n.exists(key)) {
+            if (!NeoForge.EVENT_BUS.post(new OnGatherEffectScreenTooltipsEvent(effect, id, key, tooltip::add)).isCanceled() && net.minecraft.locale.Language.getInstance().has(key)) {
                 if (effect.equals(LibEffects.GRAVITATION)) {
                     tooltip.add(Component.translatable(key, LibClientUtils.keyMappingComponent(LibKeyBindings.FLIP_GRAVITATION.get())));
                 } else {
