@@ -18,7 +18,7 @@ import java.util.Map;
 public class LanguageFixer {
     /// [net.neoforged.neoforge.server.LanguageHook#loadBuiltinLanguages]
     private static void confluence$fix(Map<String, String> modTable) {
-        if (FMLEnvironment.dist.isDedicatedServer()) return;
+        if (FMLEnvironment.getDist().isDedicatedServer()) return;
         LanguageManager languageManager = Minecraft.getInstance().getLanguageManager();
         if (languageManager == null) return;
         String selected = languageManager.getSelected();
