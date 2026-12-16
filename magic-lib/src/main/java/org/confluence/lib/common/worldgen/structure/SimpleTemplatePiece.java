@@ -26,10 +26,10 @@ public class SimpleTemplatePiece extends TemplateStructurePiece {
 
     public SimpleTemplatePiece(StructureTemplateManager structureTemplateManager, CompoundTag tag) {
         super(ConfluenceMagicLib.SIMPLE_TEMPLATE_PIECE.get(), tag, structureTemplateManager, location -> makeSettings(
-                tag.getBoolean("OW"),
-                tag.getBoolean("IE"),
-                tag.getBoolean("AW"),
-                Rotation.valueOf(tag.getString("Rot"))
+                tag.getBoolean("OW").orElse(false),
+                tag.getBoolean("IE").orElse(false),
+                tag.getBoolean("AW").orElse(false),
+                Rotation.valueOf(tag.getString("Rot").orElseThrow())
         ));
     }
 
