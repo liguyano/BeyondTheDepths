@@ -42,6 +42,6 @@ public record PlayerAttackingStatePacket(int playerId) implements IPacket {
     /// 所以不能再跳过本地状态。
     public static void sendToServer(Player player) {
         ((ILibAbstractClientPlayer) player).confluence$getAnimatable().state.requestAttack();
-        PacketDistributor.sendToServer(new PlayerAttackingStatePacket(player.getId()));
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(new PlayerAttackingStatePacket(player.getId()));
     }
 }
