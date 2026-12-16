@@ -53,7 +53,7 @@ public final class ConfluenceMagicLib {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(LIB_ID);
 
     static {
-        ITEMS.register("group", GroupItem::new);
+        ITEMS.registerItem("group", GroupItem::new);
     }
     // endregion
 
