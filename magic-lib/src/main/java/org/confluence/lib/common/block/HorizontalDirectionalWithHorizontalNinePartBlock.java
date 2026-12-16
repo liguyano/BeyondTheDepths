@@ -22,10 +22,6 @@ public class HorizontalDirectionalWithHorizontalNinePartBlock extends Horizontal
         super(properties.pushReaction(PushReaction.IMMOVEABLE));
         registerDefaultState(this.getStateDefinition().any().setValue(PART, StateProperties.HorizontalNinePart.CENTER).setValue(FACING, Direction.NORTH));
     }
-    @Override
-    public MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
-    }
 
     @Override
     public void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
