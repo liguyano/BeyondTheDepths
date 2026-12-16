@@ -76,7 +76,7 @@ public abstract class LevelChunkSectionMixin implements ILevelChunkSection {
     ///
     /// 新建 section（世界生成路径）：vanilla 构造器**没有**重算方块数，所以标为不新鲜，
     /// 由 `DynamicBiomeUtils.applyDynamicBiome` 在区块成型时补一次完整重算。
-    @Inject(method = "<init>(Lnet/minecraft/core/Registry;)V", at = @At("TAIL"))
+    @Inject(method = "<init>(Lnet/minecraft/world/level/chunk/PalettedContainerFactory;)V", at = @At("TAIL"))
     private void constrNew(CallbackInfo ci) {
         this.confluence$backupBiome = IPalettedContainer.copyBiomes(biomes);
         // 启用后即时分配：避免区块生成时首次访问的写入竞争。
@@ -98,6 +98,13 @@ public abstract class LevelChunkSectionMixin implements ILevelChunkSection {
         this.confluence$countsFresh = BlockCounters.isEnabled();
     }
 
+    @Inject(method = "<init>(Lnet/minecraft/world/level/chunk/LevelChunkSection;)V", at = @At("TAIL"))
+    private void copyExtra(LevelChunkSection source, CallbackInfo ci) {
+        var backup = ILevelChunkSection.of(source).confluence$getBackupBiome();
+        this.confluence$backupBiome = backup == null ? null : backup.copy();
+        this.confluence$countsFresh = false;
+    }
+
     /// 完整重算前先清零。
     ///
     /// 计数器是「累加」语义（见 `BlockCounterMixin`），而 `recalcBlockCounts()` 可能被跑多次
@@ -110,7 +117,7 @@ public abstract class LevelChunkSectionMixin implements ILevelChunkSection {
     }
 
     /// 平坦世界等生成器同样经过这里，不能只在噪声生成器里保留底图。
-    @Inject(method = "fillBiomesFromNoise", at = @At("RETURN"))
+    @Inject(method = "fillBiome", at = @At("RETURN"))
     private void captureGeneratedBiomes(CallbackInfo ci) {
         this.confluence$backupBiome = IPalettedContainer.copyBiomes(biomes);
     }
