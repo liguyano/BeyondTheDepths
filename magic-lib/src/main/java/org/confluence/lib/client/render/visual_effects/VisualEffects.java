@@ -82,7 +82,7 @@ public abstract class VisualEffects {
      * 获取游戏计时器
      */
     public static DeltaTracker getDeltaTracker() {
-        return getMinecraft().getTimer();
+        return getMinecraft().getDeltaTracker();
     }
 
     /**
