@@ -100,7 +100,6 @@ sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 repositories {
     mavenLocal()
-    maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
     maven {
         url = "https://www.cursemaven.com"
     }
@@ -132,9 +131,6 @@ repositories {
 }
 
 dependencies {
-
-    // Generate the Mixin refmap included in the production JAR.
-    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
 
     // JEI API for the optional recipe subtype plugin (Minecraft 26.4 / NeoForge).
     compileOnly "curse.maven:jei-238222:10326707"
@@ -198,7 +194,6 @@ idea {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs.add("-AoutRefMapFile=${layout.buildDirectory.dir('classes/java/main').get().asFile}/confluence_magic_lib.refmap.json")
 }
 
 tasks.register('runLangMerger', JavaExec) {
