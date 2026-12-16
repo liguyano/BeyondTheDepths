@@ -132,9 +132,6 @@ repositories {
 
 dependencies {
 
-    // Generate production refmap entries for Minecraft 26.4 Mixin targets.
-    annotationProcessor 'org.spongepowered:mixin:0.8.7:processor'
-
     // JEI API for the optional recipe subtype plugin (Minecraft 26.4 / NeoForge).
     compileOnly "curse.maven:jei-238222:10326707"
 
@@ -195,13 +192,8 @@ idea {
     }
 }
 
-def generatedMixinResources = layout.buildDirectory.dir("generated/mixin")
-
-sourceSets.main.output.dir(generatedMixinResources, builtBy: tasks.named("compileJava"))
-
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.compilerArgs.add("-AoutRefMapFile=${generatedMixinResources.get().file('confluence_magic_lib.refmap.json').asFile}")
 }
 
 tasks.register('runLangMerger', JavaExec) {
