@@ -17,7 +17,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -107,9 +107,9 @@ public class GridPiece extends StructurePiece {
             }
             pair.getB().clear();
         }
-        Registry<ConfiguredFeature<?, ?>> configuredFeatures = level.registryAccess().registryOrThrow(Registries.CONFIGURED_FEATURE);
+        Registry<Feature> configuredFeatures = level.registryAccess().lookupOrThrow(Registries.FEATURE);
         for (Tuple<BlockPos, Identifier> pair : features) {
-            configuredFeatures.getHolder(pair.getB())
+            configuredFeatures.get(pair.getB())
                     .ifPresent(feature -> feature.value().place(level, generator, random, pair.getA()));
         }
     }
