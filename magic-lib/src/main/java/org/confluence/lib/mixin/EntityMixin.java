@@ -1,6 +1,7 @@
 package org.confluence.lib.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -34,7 +35,7 @@ public abstract class EntityMixin implements ILibEntity {
     protected abstract BlockPos getOnPos(float yOffset);
 
     @Shadow
-    public float fallDistance;
+    public double fallDistance;
     @Shadow
     public boolean verticalCollisionBelow;
     @Shadow
@@ -59,7 +60,7 @@ public abstract class EntityMixin implements ILibEntity {
         return confluence$dimensionHeight;
     }
 
-    @Inject(method = "baseTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInLava()Z", ordinal = 1))
+    @Inject(method = "baseTick", at = @At("HEAD"))
     private void cacheDimensionHeight(CallbackInfo ci) {
         this.confluence$dimensionHeight = confluence$isShouldRot ? getDimensions(getPose()).height() : 0.0F;
     }
@@ -81,14 +82,13 @@ public abstract class EntityMixin implements ILibEntity {
         return aabb;
     }
 
-    @Inject(method = "checkFallDamage", at = @At("TAIL"))
-    private void updateFallDistance(CallbackInfo ci, @Local(argsOnly = true) double y, @Local(argsOnly = true) boolean onGround) {
-        if (confluence$isShouldRot && !onGround) {
-            if (y > 0.0) {
-                this.fallDistance += (float) y;
-            } else {
-                this.fallDistance = 0.0F;
-            }
+    @WrapMethod(method = "updateFallDistanceAndCheckFallDamage")
+    private void confluence$reverseFallDistance(double movementY, boolean onGround, net.minecraft.world.level.block.state.BlockState state, BlockPos pos, Operation<Void> original) {
+        if (confluence$isShouldRot) {
+            if (!onGround && movementY <= 0.0) this.fallDistance = 0.0;
+            original.call(-movementY, onGround, state, pos);
+        } else {
+            original.call(movementY, onGround, state, pos);
         }
     }
 
