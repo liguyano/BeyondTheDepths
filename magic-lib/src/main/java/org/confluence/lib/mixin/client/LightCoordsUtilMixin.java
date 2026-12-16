@@ -19,7 +19,7 @@ public abstract class LightCoordsUtilMixin {
             method = "getLightCoords(Lnet/minecraft/util/LightCoordsUtil$BrightnessGetter;Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)I",
             at = @At("RETURN")
     )
-    private static int confluence$applyDynamicLight(int original, Object brightnessGetter, BlockAndLightGetter level, BlockState state, BlockPos pos) {
+    private static int confluence$applyDynamicLight(int original, LightCoordsUtil.BrightnessGetter brightnessGetter, BlockAndLightGetter level, BlockState state, BlockPos pos) {
         return DynamicLightDispatcher.getDynamicLight(level, state, pos, original);
     }
 }
