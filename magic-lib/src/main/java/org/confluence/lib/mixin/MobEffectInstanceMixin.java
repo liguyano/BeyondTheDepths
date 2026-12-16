@@ -39,7 +39,7 @@ public abstract class MobEffectInstanceMixin implements ILibMobEffectInstance {
     @Inject(method = "load", at = @At("RETURN"))
     private static void loadExtra(CompoundTag nbt, CallbackInfoReturnable<MobEffectInstance> cir) {
         if (nbt.contains("confluence:is_enabled")) {
-            ILibMobEffectInstance.of(cir.getReturnValue()).confluence$setEnabled(nbt.getBoolean("confluence:is_enabled"));
+            ILibMobEffectInstance.of(cir.getReturnValue()).confluence$setEnabled(nbt.getBoolean("confluence:is_enabled").orElse(true));
         }
     }
 
