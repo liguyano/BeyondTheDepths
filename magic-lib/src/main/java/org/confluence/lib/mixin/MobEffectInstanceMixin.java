@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MobEffectInstance.class)
 public abstract class MobEffectInstanceMixin implements ILibMobEffectInstance {
@@ -86,7 +87,7 @@ public abstract class MobEffectInstanceMixin implements ILibMobEffectInstance {
     }
 
     @Inject(method = "update", at = @At("HEAD"))
-    private void confluence$merge(MobEffectInstance other, CallbackInfo ci) {
+    private void confluence$merge(MobEffectInstance other, CallbackInfoReturnable<Boolean> cir) {
         if (!ILibMobEffectInstance.of(other).confluence$isEnabled()) {
             confluence$setEnabled(false);
         } else if (!confluence$isEnabled() && !LibUtils.isSwitchableEffect(other)) {
