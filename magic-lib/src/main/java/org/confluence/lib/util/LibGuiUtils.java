@@ -5,7 +5,11 @@ import com.mojang.blaze3d.vertex.*;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
+import net.minecraft.client.gui.render.TextureSetup;
+import net.minecraft.client.renderer.state.gui.GuiElementRenderState;
+import org.joml.Matrix3x2f;
+import org.joml.Vector2f;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.metadata.gui.GuiSpriteScaling;
 import net.minecraft.resources.Identifier;
@@ -638,7 +642,7 @@ public final class LibGuiUtils {
 
     public static void fill(
             GuiGraphicsExtractor guiGraphics,
-            RenderType renderType,
+            GuiPipeline renderType,
             float minX,
             float minY,
             float maxX,
@@ -646,31 +650,12 @@ public final class LibGuiUtils {
             float z,
             int color
     ) {
-        var matrix4f = guiPoseMatrix(guiGraphics);
-
-        if (minX < maxX) {
-            float temp = minX;
-            minX = maxX;
-            maxX = temp;
-        }
-
-        if (minY < maxY) {
-            float temp = minY;
-            minY = maxY;
-            maxY = temp;
-        }
-
-        var vertexConsumer = guiGraphics.bufferSource().getBuffer(renderType);
-        vertexConsumer.addVertex(matrix4f, minX, minY, z).setColor(color);
-        vertexConsumer.addVertex(matrix4f, minX, maxY, z).setColor(color);
-        vertexConsumer.addVertex(matrix4f, maxX, maxY, z).setColor(color);
-        vertexConsumer.addVertex(matrix4f, maxX, minY, z).setColor(color);
-        guiGraphics.flushIfUnmanaged();
+        submitQuad(guiGraphics, renderType, new float[]{minX, minY, minX, maxY, maxX, maxY, maxX, minY}, new int[]{color, color, color, color});
     }
 
     public static void fill(
             GuiGraphicsExtractor guiGraphics,
-            RenderType renderType,
+            GuiPipeline renderType,
             float minX,
             float minY,
             float maxX,
@@ -716,7 +701,7 @@ public final class LibGuiUtils {
 
     public static void fillGradient(
             GuiGraphicsExtractor guiGraphics,
-            RenderType renderType,
+            GuiPipeline renderType,
             float x1,
             float y1,
             float x2,
@@ -725,9 +710,7 @@ public final class LibGuiUtils {
             int colorTo,
             float z
     ) {
-        var vertexConsumer = guiGraphics.bufferSource().getBuffer(renderType);
-        fillGradient(guiGraphics, vertexConsumer, x1, y1, x2, y2, z, colorFrom, colorTo);
-        guiGraphics.flushIfUnmanaged();
+        submitQuad(guiGraphics, renderType, new float[]{x1, y1, x1, y2, x2, y2, x2, y1}, new int[]{colorFrom, colorTo, colorTo, colorFrom});
     }
 
     public static void fillGradient(
@@ -750,25 +733,19 @@ public final class LibGuiUtils {
 
     public static void fillRenderType(
             GuiGraphicsExtractor guiGraphics,
-            RenderType renderType,
+            GuiPipeline renderType,
             float x1,
             float y1,
             float x2,
             float y2,
             float z
     ) {
-        var matrix4f = guiPoseMatrix(guiGraphics);
-        var vertexConsumer = guiGraphics.bufferSource().getBuffer(renderType);
-        vertexConsumer.addVertex(matrix4f, x1, y1, z);
-        vertexConsumer.addVertex(matrix4f, x1, y2, z);
-        vertexConsumer.addVertex(matrix4f, x2, y2, z);
-        vertexConsumer.addVertex(matrix4f, x2, y1, z);
-        guiGraphics.flushIfUnmanaged();
+        submitQuad(guiGraphics, renderType, new float[]{x1, y1, x1, y2, x2, y2, x2, y1}, null);
     }
 
     public static void lineRenderType(
             GuiGraphicsExtractor guiGraphics,
-            RenderType renderType,
+            GuiPipeline renderType,
             float x1,
             float y1,
             float x2,
@@ -776,9 +753,6 @@ public final class LibGuiUtils {
             float width,
             float z
     ) {
-        var matrix4f = guiPoseMatrix(guiGraphics);
-        var vertexConsumer = guiGraphics.bufferSource().getBuffer(renderType);
-
         // 计算线条的方向向量
         float dx = x2 - x1;
         float dy = y2 - y1;
@@ -793,12 +767,7 @@ public final class LibGuiUtils {
         float ny = dx / len * width / 2;
 
         // 绘制矩形的四个顶点（将线条视为有宽度的矩形）
-        vertexConsumer.addVertex(matrix4f, x1 - nx, y1 - ny, z);
-        vertexConsumer.addVertex(matrix4f, x1 + nx, y1 + ny, z);
-        vertexConsumer.addVertex(matrix4f, x2 + nx, y2 + ny, z);
-        vertexConsumer.addVertex(matrix4f, x2 - nx, y2 - ny, z);
-
-        guiGraphics.flushIfUnmanaged();
+        submitQuad(guiGraphics, renderType, new float[]{x1 - nx, y1 - ny, x1 + nx, y1 + ny, x2 + nx, y2 + ny, x2 - nx, y2 - ny}, null);
     }
 
     /**
@@ -840,6 +809,42 @@ public final class LibGuiUtils {
                 y0 += sy;
             }
         }
+    }
+
+    /**
+     * Submit a position-only or position/color quad to the 26.4 GUI extraction queue.
+     * The caller supplies a GUI pipeline compatible with the vertex attributes.
+     * GUI ordering is now controlled by extraction order/strata rather than vertex Z.
+     */
+    private static void submitQuad(GuiGraphicsExtractor graphics, GuiPipeline pipeline, float[] points, int[] colors) {
+        Matrix3x2f pose = new Matrix3x2f(graphics.pose());
+        ScreenRectangle scissor = graphics.peekScissorStack();
+        float minX = Float.POSITIVE_INFINITY, minY = Float.POSITIVE_INFINITY;
+        float maxX = Float.NEGATIVE_INFINITY, maxY = Float.NEGATIVE_INFINITY;
+        Vector2f point = new Vector2f();
+        for (int i = 0; i < 8; i += 2) {
+            pose.transformPosition(points[i], points[i + 1], point);
+            minX = Math.min(minX, point.x);
+            minY = Math.min(minY, point.y);
+            maxX = Math.max(maxX, point.x);
+            maxY = Math.max(maxY, point.y);
+        }
+        int left = (int) Math.floor(minX), top = (int) Math.floor(minY);
+        ScreenRectangle area = new ScreenRectangle(left, top, (int) Math.ceil(maxX) - left, (int) Math.ceil(maxY) - top);
+        ScreenRectangle bounds = scissor == null ? area : scissor.intersection(area);
+        if (bounds == null) return;
+        graphics.submitGuiElementRenderState(new GuiElementRenderState() {
+            @Override public GuiPipeline pipeline() { return pipeline; }
+            @Override public TextureSetup textureSetup() { return TextureSetup.noTexture(); }
+            @Override public ScreenRectangle scissorArea() { return scissor; }
+            @Override public ScreenRectangle bounds() { return bounds; }
+            @Override public void buildVertices(VertexConsumer consumer) {
+                for (int i = 0; i < 4; i++) {
+                    VertexConsumer vertex = consumer.addVertexWith2DPose(pose, points[i * 2], points[i * 2 + 1]);
+                    if (colors != null) vertex.setColor(colors[i]);
+                }
+            }
+        });
     }
 
     private static org.joml.Matrix4f guiPoseMatrix(GuiGraphicsExtractor graphics) {
