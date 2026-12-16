@@ -344,11 +344,11 @@ public final class LibUtils {
     /// @return 一个BiomeManager，通过它获得的群系，如果是The Void，则表示该坐标所在区块未加载
     /// @apiNote 你应该在服务器线程调用这个方法
     public static BiomeManager getBiomeManagerThatChunkMustBeLoaded(ServerLevel level) {
-        return level.getBiomeManager().withDifferentSource((qx, qy, qz) -> {
+        return new BiomeManager((qx, qy, qz) -> {
             ChunkAccess access = LibUtils.getChunkIfLoaded(level, QuartPos.toSection(qx), QuartPos.toSection(qz));
             if (access == null) return level.registryAccess().holderOrThrow(Biomes.THE_VOID);
             return access.getNoiseBiome(qx, qy, qz);
-        });
+        }, BiomeManager.obfuscateSeed(level.getSeed()));
     }
 
     /// 可于游戏加载早期阶段判断
