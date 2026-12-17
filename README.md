@@ -1,6 +1,6 @@
 # Beyond the Depths
 
-Minecraft 26.4 / NeoForge adventure mod prototype.
+Minecraft 26.3 / NeoForge adventure mod.
 
 ## Build
 Use JDK 25 and run `./gradlew build` (Windows: `gradlew.bat build`).
