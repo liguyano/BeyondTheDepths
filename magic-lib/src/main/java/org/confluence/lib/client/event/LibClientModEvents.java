@@ -17,7 +17,7 @@ import net.minecraft.client.particle.ParticleResources;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.LibStartupConfig;
 import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
-import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacket;
+import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacketS2C;
 import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
 import org.confluence.lib.client.LibKeyBindings;
 import org.confluence.lib.client.particle.CrossDustParticle;
@@ -31,8 +31,8 @@ public final class LibClientModEvents {
     public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
         if (ConfluenceMagicLib.GECKOLIB_LOADED) {
             event.register(
-                    PlayerAttackingStatePacket.TYPE,
-                    PlayerAttackingStatePacket::handle
+                    PlayerAttackingStatePacketS2C.TYPE,
+                    PlayerAttackingStatePacketS2C::handle
             );
         }
     }
