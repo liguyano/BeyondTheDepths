@@ -10,6 +10,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.RegisterItemDecorationsEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import net.minecraft.client.core.registries.ClientRegistries;
 import net.minecraft.client.particle.ParticleResources;
@@ -25,6 +26,16 @@ import java.util.concurrent.CompletableFuture;
 
 @EventBusSubscriber(modid = ConfluenceMagicLib.LIB_ID, value = Dist.CLIENT)
 public final class LibClientModEvents {
+    @SubscribeEvent
+    public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        if (ConfluenceMagicLib.GECKOLIB_LOADED) {
+            event.register(
+                    PlayerAttackingStatePacket.TYPE,
+                    PlayerAttackingStatePacket::handle
+            );
+        }
+    }
+
     @SubscribeEvent
     public static void registerParticleProviders(RegisterEvent event) {
         event.register(ClientRegistries.PARTICLE_PROVIDER, helper -> helper.register(
