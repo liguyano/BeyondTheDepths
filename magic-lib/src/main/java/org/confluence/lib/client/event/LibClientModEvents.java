@@ -17,6 +17,7 @@ import net.minecraft.client.particle.ParticleResources;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.LibStartupConfig;
 import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
+import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacket;
 import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
 import org.confluence.lib.client.LibKeyBindings;
 import org.confluence.lib.client.particle.CrossDustParticle;
