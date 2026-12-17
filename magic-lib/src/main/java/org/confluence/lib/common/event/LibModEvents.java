@@ -24,6 +24,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.LibStartupConfig;
 import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacket;
+import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacketS2C;
 import org.confluence.lib.api.event.CustomGroupItemIconEvent;
 import org.confluence.lib.api.event.NameFixRegisterEvent;
 import org.confluence.lib.common.LibAttributes;
@@ -63,13 +64,10 @@ public final class LibModEvents {
         ;
 
         if (ConfluenceMagicLib.GECKOLIB_LOADED) {
-            // The serverbound handler is registered here. NeoForge 26.4 requires
-            // clientbound handlers to be registered from RegisterClientPayloadHandlersEvent.
-            registrar.playToServer(
-                    PlayerAttackingStatePacket.TYPE,
-                    PlayerAttackingStatePacket.STREAM_CODEC,
-                    PlayerAttackingStatePacket::handle
-            );
+            // Use distinct payload IDs for each direction on NeoForge 26.4.
+            registrar
+                    .playToServer(PlayerAttackingStatePacket.TYPE, PlayerAttackingStatePacket.STREAM_CODEC, PlayerAttackingStatePacket::handle)
+                    .playToClient(PlayerAttackingStatePacketS2C.TYPE, PlayerAttackingStatePacketS2C.STREAM_CODEC, PlayerAttackingStatePacketS2C::handle);
         }
     }
 
