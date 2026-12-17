@@ -46,7 +46,7 @@
         "client.LocalPlayerMixin",
         "client.MissingTextureAtlasSpriteMixin",
         "client.MouseHandlerMixin",
-        "client.StatusEffectsDisplayMixin"
+        "client.EffectsInInventoryMixin"
     ],
     "injectors": {
         "defaultRequire": 1
