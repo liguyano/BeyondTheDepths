@@ -67,7 +67,7 @@ public final class LibModEvents {
             // Use distinct payload IDs for each direction on NeoForge 26.4.
             registrar
                     .playToServer(PlayerAttackingStatePacket.TYPE, PlayerAttackingStatePacket.STREAM_CODEC, PlayerAttackingStatePacket::handle)
-                    .playToClient(PlayerAttackingStatePacketS2C.TYPE, PlayerAttackingStatePacketS2C.STREAM_CODEC, PlayerAttackingStatePacketS2C::handle);
+                    .playToClient(PlayerAttackingStatePacketS2C.TYPE, PlayerAttackingStatePacketS2C.STREAM_CODEC);
         }
     }
 
