@@ -63,11 +63,13 @@ public final class LibModEvents {
         ;
 
         if (ConfluenceMagicLib.GECKOLIB_LOADED) {
-            // Register each direction explicitly. This avoids relying on the
-            // bidirectional convenience registration for the clientbound handler.
-            registrar
-                    .playToServer(PlayerAttackingStatePacket.TYPE, PlayerAttackingStatePacket.STREAM_CODEC, PlayerAttackingStatePacket::handle)
-                    .playToClient(PlayerAttackingStatePacket.TYPE, PlayerAttackingStatePacket.STREAM_CODEC, PlayerAttackingStatePacket::handle);
+            // A bidirectional payload must be registered once. Registering the
+            // same payload type separately for each direction causes a duplicate-ID error.
+            registrar.playBidirectional(
+                    PlayerAttackingStatePacket.TYPE,
+                    PlayerAttackingStatePacket.STREAM_CODEC,
+                    PlayerAttackingStatePacket::handle
+            );
         }
     }
 
