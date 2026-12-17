@@ -2,11 +2,12 @@ package org.confluence.lib.mixin;
 
 import com.mojang.serialization.Dynamic;
 import com.mojang.serialization.Lifecycle;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.storage.PrimaryLevelData;
 import org.confluence.lib.common.data.saved.IGlobalData;
+
+import java.util.UUID;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -23,7 +24,7 @@ public abstract class PrimaryLevelDataMixin {
     }
 
     @Inject(method = "setTagData", at = @At("TAIL"))
-    private void encode(RegistryAccess registry, CompoundTag nbt, CompoundTag playerNBT, CallbackInfo ci) {
+    private void encode(CompoundTag nbt, UUID uuid, CallbackInfo ci) {
         for (IGlobalData data : IGlobalData.DAT) {
             CompoundTag tag = new CompoundTag();
             data.encode(tag);
