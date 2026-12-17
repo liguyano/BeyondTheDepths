@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     id 'java-library'
     id 'maven-publish'
     id 'idea'
@@ -73,9 +73,9 @@ neoForge {
             logLevel = org.slf4j.event.Level.DEBUG
 
             jvmArguments.addAll([
-                    // 忽略无效指令，避免有的人没安装 JetBrain Runtime 无法启动游戏
+                    // 蹇界暐鏃犳晥鎸囦护锛岄伩鍏嶆湁鐨勪汉娌″畨瑁?JetBrain Runtime 鏃犳硶鍚姩娓告垙
                     "-XX:+IgnoreUnrecognizedVMOptions",
-                    // 启用 JetBrain Runtime 热重载功能
+                    // 鍚敤 JetBrain Runtime 鐑噸杞藉姛鑳?
                     "-XX:+AllowEnhancedClassRedefinition"
             ])
             if (isRunningInIdea) {
@@ -135,7 +135,7 @@ dependencies {
     // JEI API for the optional recipe subtype plugin (Minecraft 26.4 / NeoForge).
     compileOnly "curse.maven:jei-238222:10326707"
 
-    compileOnly files("libs/geckolib-neoforge-26.4-5.6-alpha-1.jar")
+    compileOnly files("libs/geckolib-neoforge-26.4-5.6.jar")
     compileOnly fileTree(dir: "libs", include: ["*26.4*.jar"])
 }
 
@@ -226,4 +226,5 @@ tasks.register('portClasspath') {
         println "Wrote " + out
     }
 }
+
 
