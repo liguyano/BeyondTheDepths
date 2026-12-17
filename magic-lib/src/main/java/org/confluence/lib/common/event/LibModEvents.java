@@ -63,9 +63,9 @@ public final class LibModEvents {
         ;
 
         if (ConfluenceMagicLib.GECKOLIB_LOADED) {
-            // A bidirectional payload must be registered once. Registering the
-            // same payload type separately for each direction causes a duplicate-ID error.
-            registrar.playBidirectional(
+            // The serverbound handler is registered here. NeoForge 26.4 requires
+            // clientbound handlers to be registered from RegisterClientPayloadHandlersEvent.
+            registrar.playToServer(
                     PlayerAttackingStatePacket.TYPE,
                     PlayerAttackingStatePacket.STREAM_CODEC,
                     PlayerAttackingStatePacket::handle
