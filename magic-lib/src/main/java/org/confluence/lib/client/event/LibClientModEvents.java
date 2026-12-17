@@ -17,6 +17,8 @@ import org.confluence.lib.ConfluenceMagicLib;
 import org.confluence.lib.LibStartupConfig;
 import org.confluence.lib.api.animation.third_person.AddPlayerGeoModelEvent;
 import org.confluence.lib.api.animation.third_person.PlayerGeoAnimatable;
+import org.confluence.lib.api.animation.third_person.PlayerAttackingStatePacketS2C;
+import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import org.confluence.lib.client.LibKeyBindings;
 import org.confluence.lib.client.particle.CrossDustParticle;
 import org.confluence.lib.common.item.GroupItem;
@@ -25,6 +27,16 @@ import java.util.concurrent.CompletableFuture;
 
 @EventBusSubscriber(modid = ConfluenceMagicLib.LIB_ID, value = Dist.CLIENT)
 public final class LibClientModEvents {
+    @SubscribeEvent
+    public static void registerClientPayloadHandlers(RegisterClientPayloadHandlersEvent event) {
+        if (ConfluenceMagicLib.GECKOLIB_LOADED) {
+            event.register(
+                    PlayerAttackingStatePacketS2C.TYPE,
+                    PlayerAttackingStatePacketS2C::handle
+            );
+        }
+    }
+
     @SubscribeEvent
     public static void registerParticleProviders(RegisterEvent event) {
         event.register(ClientRegistries.PARTICLE_PROVIDER, helper -> helper.register(
